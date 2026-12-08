@@ -1,0 +1,9 @@
+
+== cuyo_07dic · 148417 casos
+clases: nada 91573, mueve 4184, aleja 27998, pasa 5798, acerca 11742, encima 3567, lejos 885, quieta 2670
+"Se acerca, llegaría en N min": 5236 · aciertos 29% · error mediano 1 min (p25 -6.759465861863429, p75 7.302635410710868) · |err|≤10: 19%
+"Llegando": 6506 · llegó en ≤15 min 49%
+"Encima": 3567 · había rayos a ≤10 km 89%
+"Pasaría de costado": 5798 · igual llegó a ≤10 km 18%
+"Se aleja": 27998 · igual llegó en ≤45 min 20%
+Tormentas que llegaron en 5–45 min (sin estar encima): 11098 · qué dijo la app: aleja 21%, acerca 29%, pasa 10%, nada 33%, mueve 3%, quieta 2%, lejos 1%, encima 1%
