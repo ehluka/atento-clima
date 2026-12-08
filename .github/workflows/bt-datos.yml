@@ -1,0 +1,22 @@
+name: Backtest datos al repo
+on:
+  push:
+    branches: [prueba-rayos]
+    paths: ['.github/workflows/bt-datos.yml']
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: prueba/bt
+          key: bt-x
+          restore-keys: bt-
+      - run: |
+          ls -la prueba/bt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba/bt/*.json.gz && git commit -m "Datos de backtest [skip ci]" && git push
