@@ -1,12 +1,5 @@
-SIN HERO [] 
-<header class="top">
-  <div class="brand"><img src="icons/icon.svg" alt="" width="28" height="28"><span>Atento Clima</span></div>
-  <div class="top-btns">
-    <button id="theme" class="icon-btn theme-btn" aria-label="Tema automático (según el celular)" title="Tema automático (según el celular)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg></button>
-    <button id="refresh" class="icon-btn spin" aria-label="Actualizar">⟳</button>
-  </div>
-</header>
-
-<div id="install" class="install" hidden=""></div>
-
-<nav id="places" class="places" aria-label="Lugares"><button class="chip" id="addBtn" aria-label="Agregar lugar" title="Agregar lugar">＋</button><button class="chip on" data-id="gps">📍 Juan Martín de Pueyrredó
+  zonas: [] None
+[sl_dias] titular: 'Riesgo moderado de granizo hoy 17:00 h'
+  alertas: Alertas oficiales | Servicio Meteorológico Nacional (SMN) |  | Sin alertas vigentes para este lugar. |  | Sin avisos a muy corto plazo en tu zona. Actualizado hace 5 min · smn.gob.ar
+  errores: []
+  dias: ['Tormenta. Granizo moderado desde las 14 h · tormentas desde las 14 h.', 'Chaparrones débiles. Granizo bajo hasta las 17 h · tormentas hasta las 18 h · ráfagas de 48 km/h.', 'Tormenta. Granizo bajo desde las 22 h · tormentas desde las 13 h.', 'Tormenta con granizo. Granizo alto de 3 a 23 h · tormentas desde las 3 h · ráfagas de 48 km/h.', 'Tormenta con granizo. Granizo alto desde las 11 h · tormentas todo el día · ráfagas de 40 km/h.', 'Llovizna. Granizo bajo hasta las 21 h · tormentas hasta las 22 h · ráfagas de 50 km/h.', 'Llovizna débil. Lluvia hasta las 4 h · ráfagas de 52 km/h.']
