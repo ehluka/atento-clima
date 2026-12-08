@@ -1,0 +1,27 @@
+name: Backtest rumbo de tormenta
+on:
+  push:
+    branches: [prueba-rayos]
+    paths: ['prueba/bt_*.py', 'prueba/bt_*.js', 'prueba/site/app.js', '.github/workflows/backtest.yml']
+permissions:
+  contents: write
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: prueba/bt
+          key: bt-${{ hashFiles('prueba/bt_build.py') }}
+          restore-keys: bt-
+      - run: pip install -q numpy h5py
+      - run: python3 prueba/bt_build.py 2>&1 | tee prueba/bt_build.log
+      - run: node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_eval.log
+      - run: VARIANTS='[{"minCs":2},{"minCs":3},{"minCs":3,"hit":15},{"minCs":3,"maxRms":3},{"minCs":4}]' node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_var.log
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba/bt_*.log && git commit -m "Backtest [skip ci]" || true
+          git pull --rebase -q || true; git push || true

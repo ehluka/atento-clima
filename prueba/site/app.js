@@ -1,5 +1,5 @@
 'use strict';
-/* Atento Clima — alertas por ubicación. Sin servidor: Open-Meteo, USGS y SMN (vía data/alerts.json). */
+/* Atento Clima — alertas por ubicación. Sin servidor: Open-Meteo, USGS y SMN (vía alerts.json). */
 
 const LS_PLACES = 'ac.places', LS_SEL = 'ac.sel', LS_CACHE = 'ac.cache.', LS_GEO = 'ac.geoname';
 const LVL = ['Sin riesgo', 'Bajo', 'Moderado', 'Alto'];
@@ -163,7 +163,11 @@ function quakesURL(lat, lon) {
 
 async function getSMN() {
   if (smnCache && Date.now() - smnCache.t < 5 * 60e3) return smnCache.d;
-  const d = await getJSON('data/alerts.json?t=' + Date.now());
+  // Copia cada 10 min (rama "datos") y la del sitio: se usa la más nueva
+  const r = await Promise.allSettled([getJSON('https://raw.githubusercontent.com/ehluka/atento-clima/datos/alerts.json?t=' + Date.now()), getJSON('data/alerts.json?t=' + Date.now())]);
+  const ok = r.filter(x => x.status === 'fulfilled' && x.value?.updated && !x.value.error).map(x => x.value);
+  if (!ok.length) throw new Error('sin alertas');
+  const d = ok.reduce((m, x) => Date.parse(x.updated) > Date.parse(m.updated) ? x : m);
   smnCache = { t: Date.now(), d };
   return d;
 }
@@ -174,7 +178,7 @@ let rayCache = null;
 async function getRayos() {
   if (rayCache && Date.now() - rayCache.t < 60e3) return rayCache.d;
   // Copia cada 5 min (rama "datos") y la del sitio: se usa la más nueva
-  const [a, b] = await Promise.allSettled([getJSON('https://raw.githubusercontent.com/ehluka/atento-clima/datos/rayos.json?t=' + Math.floor(Date.now() / 6e4)), getJSON('data/rayos.json?t=' + Date.now())]);
+  const [a, b] = await Promise.allSettled([getJSON('https://raw.githubusercontent.com/ehluka/atento-clima/datos/rayos.json?t=' + Date.now()), getJSON('data/rayos.json?t=' + Date.now())]);
   const ok = [a, b].filter(x => x.status === 'fulfilled' && x.value?.t0).map(x => x.value);
   if (!ok.length) throw new Error('sin datos de rayos');
   const d = ok.reduce((m, x) => x.t0 > m.t0 ? x : m);
@@ -189,13 +193,15 @@ const RAY_LVL = n => n >= 80 ? 3 : n >= 20 ? 2 : n >= 5 ? 1 : 0;
 function rayosNear(d, lat, lon) {
   const age = Math.max(0, Math.round(Date.now() / 60e3 - d.t0));
   const cosl = Math.cos(lat * Math.PI / 180), perMin = new Array(40).fill(0), pts = [];
-  let n10 = 0, a = 0, b = 0, near = null, near5 = null;
+  let n10 = 0, n5 = 0, a = 0, b = 0, near = null, near5 = null; const all = [];
   for (const [la, lo, ago, n] of d.f || []) {
     if (ago >= 40) continue;
     const y = (la / 100 - lat) * 111.2, x = (lo / 100 - lon) * 111.2 * cosl, km = Math.hypot(x, y);
+    if (km <= 60) all.push({ x, y, ago, n });
     if (km > 50) continue;
     if (ago < 30) pts.push({ x, y, km, ago, n });
     if (km <= 10 && ago < 30) n10 += n;
+    if (km <= 20 && ago < 5) n5 += n;
     if (km <= 20) { perMin[39 - ago] += n; if (ago < 10) a += n; else if (ago < 20) b += n; }
     const nr = { km, ago: ago + age, dir: DIRS[Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8] };
     if (ago < 15 && (!near || km < near.km)) near = nr;
@@ -204,7 +210,49 @@ function rayosNear(d, lat, lon) {
   near = near5 || near;
   const trend = a >= 1.5 * b + 3 ? 'up' : a <= 0.6 * b - 3 ? 'down' : 'flat';
   const j = lightningJump(perMin);
-  return { age, pts, n10, perMin, near, trend, jump: j == null ? null : j + age, lvl: RAY_LVL(n10) };
+  // Criterio rápido (tormenta encima ahora): rayos a menos de 20 km en los últimos 5 min, o salto brusco reciente
+  const fast = n5 >= 100 ? 3 : n5 >= 30 || (j != null && j <= 10 && near && near.km <= 20) ? 2 : 0;
+  return { age, pts, n10, n5, perMin, near, trend, jump: j == null ? null : j + age, mv: stormTrack(all, age), lvl: Math.max(RAY_LVL(n10), fast), strong: n5 >= 100 && near && near.km <= 10 };
+}
+// Rumbo de la tormenta más cercana: centro de sus rayos cada 10 min (hacia atrás, siguiéndola) y recta por esos centros.
+const dirOf = (x, y) => DIRS[Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8];
+const TRK = { minN: 5, minCs: 3, maxKmh: 120, maxRms: 5, hit: 12, over: 8, maxEta: 60 };
+function stormTrack(P, age, o = TRK) {
+  // Semilla: el rayo reciente más cercano que tenga una tormenta alrededor (no un rayo suelto)
+  const rec = P.filter(p => p.ago < 10), near20 = (c, q) => q.filter(p => Math.hypot(p.x - c.x, p.y - c.y) <= 20).reduce((s, p) => s + p.n, 0);
+  const seeds = rec.filter(p => near20(p, rec) >= o.minN).sort((u, v) => Math.hypot(u.x, u.y) - Math.hypot(v.x, v.y));
+  if (!seeds.length) return null;
+  let c = seeds[0];
+  const cs = [];
+  for (let w = 0; w < 4; w++) {
+    const q = P.filter(p => p.ago >= w * 10 && p.ago < w * 10 + 10 && Math.hypot(p.x - c.x, p.y - c.y) <= (w ? 25 : 20));
+    const n = q.reduce((s, p) => s + p.n, 0);
+    if (n < o.minN) break;
+    c = { x: q.reduce((s, p) => s + p.x * p.n, 0) / n, y: q.reduce((s, p) => s + p.y * p.n, 0) / n };
+    cs.push({ t: w * 10 + 5, ...c });
+  }
+  if (cs.length < o.minCs) return null;
+  const tm = cs.reduce((s, k) => s + k.t, 0) / cs.length, den = cs.reduce((s, k) => s + (k.t - tm) ** 2, 0);
+  const vx = -cs.reduce((s, k) => s + (k.t - tm) * k.x, 0) / den, vy = -cs.reduce((s, k) => s + (k.t - tm) * k.y, 0) / den; // km/min
+  const xm = cs.reduce((s, k) => s + k.x, 0) / cs.length, ym = cs.reduce((s, k) => s + k.y, 0) / cs.length;
+  const rms = Math.sqrt(cs.reduce((s, k) => s + (k.x - xm + vx * (k.t - tm)) ** 2 + (k.y - ym + vy * (k.t - tm)) ** 2, 0) / cs.length);
+  const v2 = vx * vx + vy * vy, kmh = Math.round(Math.sqrt(v2) * 60);
+  if (kmh > o.maxKmh || rms > o.maxRms) return null; // saltó entre tormentas distintas o se deformó: no es confiable
+  const X = xm + vx * (tm + age), Y = ym + vy * (tm + age), d = Math.hypot(X, Y);
+  const r5 = m => Math.max(5, Math.round(m / 5) * 5), base = { px: X, py: Y, vx, vy, kmh, cs, rms };
+  const mv = kmh < 10 ? 'casi quieta' : `avanza hacia el ${dirOf(vx, vy)}`;
+  if (d <= o.over) return { ...base, k: 'encima', txt: `Encima de tu zona · ${mv}` };
+  if (kmh < 10) return { ...base, k: 'quieta', txt: `Tormenta casi quieta, a unos ${r5(d)} km al ${dirOf(X, Y)}` };
+  const ts = -(X * vx + Y * vy) / v2, dmin = Math.hypot(X + vx * ts, Y + vy * ts);
+  if (ts > 0 && dmin <= o.hit) {
+    if (d <= o.hit) return { ...base, k: 'acerca', txt: `Llegando desde el ${dirOf(X, Y)}`, eta: 0 };
+    const b = 2 * (X * vx + Y * vy), cc = d * d - o.hit * o.hit, t1 = (-b - Math.sqrt(b * b - 4 * v2 * cc)) / (2 * v2);
+    if (t1 <= o.maxEta) return { ...base, k: 'acerca', txt: `Se acerca desde el ${dirOf(X, Y)} · llegaría en unos ${r5(t1)} min`, eta: t1 };
+    return { ...base, k: 'lejos', txt: `Avanza hacia tu zona desde el ${dirOf(X, Y)}, todavía lejos` };
+  }
+  if (ts > 0 && dmin <= 30 && ts <= o.maxEta) return { ...base, k: 'pasa', txt: `Pasaría a unos ${r5(dmin)} km al ${dirOf(X + vx * ts, Y + vy * ts)}`, ts, dmin };
+  if (ts > 0) return { ...base, k: 'mueve', txt: `Avanza hacia el ${dirOf(vx, vy)}` };
+  return { ...base, k: 'aleja', txt: `Se aleja hacia el ${dirOf(vx, vy)}` };
 }
 // Salto brusco de rayos (algoritmo 2σ de Schultz et al.): tasa en períodos de 2 min; salto si el aumento
 // supera 2 desvíos de los 10 min previos y la tasa es de 4 rayos/min o más. Devuelve hace cuántos minutos.
@@ -223,7 +271,7 @@ function lightningJump(perMin) {
 }
 const distTxt = r => r.km < 5 ? 'a menos de 5 km' : `a unos ${Math.round(r.km / 5) * 5} km al ${r.dir}`;
 const haceMin = m => m <= 1 ? 'recién' : `hace ${m} min`;
-function polar(pts) {
+function polar(pts, mv) {
   const S = 136, C = S / 2, K = 60 / 30;
   let s = `<svg class="polar" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="Rayos alrededor de este lugar">
     <circle cx="${C}" cy="${C}" r="60" class="ring"/><circle cx="${C}" cy="${C}" r="${20 * K}" class="ring"/>
@@ -232,6 +280,10 @@ function polar(pts) {
   for (const p of pts.filter(p => p.km <= 30).sort((u, v) => v.ago - u.ago)) {
     const op = (1 - p.ago / 36).toFixed(2), r = Math.min(4, 1.7 + Math.log2(p.n + 1) * 0.7);
     s += `<circle cx="${(C + p.x * K).toFixed(1)}" cy="${(C - p.y * K).toFixed(1)}" r="${r.toFixed(1)}" class="flash" style="opacity:${op}"/>`;
+  }
+  if (mv && mv.k !== 'quieta' && Math.hypot(mv.px, mv.py) <= 60) {
+    const f = Math.min(1, 27 / Math.hypot(mv.px, mv.py)), L = Math.min(18, mv.kmh / 60 * 20), u = Math.hypot(mv.vx, mv.vy), x1 = C + mv.px * f * K, y1 = C - mv.py * f * K, x2 = x1 + mv.vx / u * L * K, y2 = y1 - mv.vy / u * L * K;
+    s += `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="mv-ah"/></marker></defs><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="mv-ln" marker-end="url(#ah)"/>`;
   }
   return s + `<circle cx="${C}" cy="${C}" r="4.5" class="me"/>${[10, 20, 30].map(k => `<text x="${C}" y="${C + k * K + 3}" class="pl halo">${k === 30 ? '30 km' : k}</text>`).join('')}</svg>`;
 }
@@ -254,16 +306,18 @@ function rayosCard(r, err) {
   const L = r.lvl;
   const title = `Rayos cerca${L ? ` <span class="badge b-${L}">Granizo: ${LVL[L].toLowerCase()}</span>` : ''}`;
   const sub = r.near ? `${cap(distTxt(r.near))}, ${haceMin(r.near.ago)}` : 'Hubo rayos en la última media hora';
+  const mvl = r.mv ? `<div class="rm-mv mv-${r.mv.k}">${r.mv.txt}</div>` : '';
   const lj = r.jump != null ? `<div class="rm-lj">Salto brusco de rayos ${haceMin(r.jump)}</div>` : '';
   const near = r.near ? `Más cercano: <b>${distTxt(r.near)}</b>, ${haceMin(r.near.ago)}` : 'Ningún rayo en los últimos 15 min';
   const tr = { up: '<span class="tr up">↑ En aumento</span>', down: '<span class="tr down">↓ Bajando</span>', flat: '<span class="tr">→ Estable</span>' }[r.trend];
-  return `<details class="card ray-mini${L ? ' lvlb-' + L : ''}"><summary>${row('on', title, sub, lj, '<span class="chev" aria-hidden="true">›</span>')}</summary>
-    <div class="ray-more"><div class="ray-grid">${polar(r.pts)}<div class="ray-info">
+  return `<details class="card ray-mini${L ? ' lvlb-' + L : ''}"><summary>${row('on', title, sub, mvl + lj, '<span class="chev" aria-hidden="true">›</span>')}</summary>
+    <div class="ray-more"><div class="ray-grid">${polar(r.pts, r.mv)}<div class="ray-info">
       <div class="ray-n"><b>${Math.round(r.n10)}</b> ${Math.round(r.n10) === 1 ? 'rayo' : 'rayos'}</div><div class="muted small">a menos de 10 km en la última media hora</div>
+      <div class="muted small"><b>${Math.round(r.n5)}</b> en los últimos 5 min a menos de 20 km</div>
       <div class="ray-near">${near}</div>${tr}</div></div>
     ${r.jump != null ? `<div class="lj"><b>Salto brusco de rayos</b> ${haceMin(r.jump)}: suele anticipar el granizo unos 25 minutos.</div>` : ''}
     <div class="spark-wrap"><span class="muted small">Rayos por minuto a menos de 20 km</span>${spark(r.perMin, r.age)}</div>
-    <details><summary class="muted small">Cómo se calcula</summary><p class="small">Contamos los rayos que detecta el satélite GOES-19 (NOAA) a menos de 10 km de este lugar en la última media hora. Los niveles se calibraron con 48 granizadas registradas en aeropuertos de Cuyo y 900 tormentas sin granizo (2018-2026): con 5 rayos o más se detectó el 96% de las granizadas, y con 80 o más el granizo fue unas 6 veces más probable que en una tormenta común. El satélite ubica cada rayo con un margen de algunos kilómetros, y es una estimación: el granizo puede no caer justo en tu punto.</p></details>
+    <details><summary class="muted small">Cómo se calcula</summary><p class="small">El rumbo sale de seguir el centro de los rayos de la tormenta más cercana en los últimos 30–40 minutos y suponer que sigue igual: si cambia de dirección o se forma otra, la estimación cambia. Contamos los rayos que detecta el satélite GOES-19 (NOAA) a menos de 10 km de este lugar en la última media hora. Los niveles se calibraron con 48 granizadas registradas en aeropuertos de Cuyo y 900 tormentas sin granizo (2018-2026): con 5 rayos o más se detectó el 96% de las granizadas, y con 80 o más el granizo fue unas 6 veces más probable que en una tormenta común. Para reaccionar rápido, el nivel también sube con 30 rayos o más a menos de 20 km en los últimos 5 minutos (alto con 100 o más) o con un salto brusco reciente. El satélite ubica cada rayo con un margen de algunos kilómetros, y es una estimación: el granizo puede no caer justo en tu punto.</p></details>
     <p class="muted small">Satélite GOES-19 · ${r.age <= 1 ? 'actualizado recién' : `actualizado hace ${r.age} min`}</p></div>
   </details>`;
 }
@@ -516,7 +570,9 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   const near24 = near.filter(x => !isAdv(x) && onT(x) <= now + 24 * 3600e3), nearKm = near24.length ? Math.min(...near24.map(x => x.km)) : null;
   const when = r =>r.smn === 'ahora' ? 'ahora' : fmtWhen(r.at);
   const head = acp.length ? 'Tormenta fuerte en curso en tu zona'
+    : rayLvl && ray.strong ? 'Tormenta fuerte encima de tu zona'
     : rayLvl ? `${ray.near ? 'Rayos ' + distTxt(ray.near) : 'Rayos cerca'}: riesgo ${LVL[rayLvl].toLowerCase()} de granizo`
+    : ray && ray.age <= 20 && ray.near && ray.near.km <= 20 ? `Rayos ${distTxt(ray.near)}: atento al cielo`
     : rk.hail.lvl ? `Riesgo ${LVL[rk.hail.lvl].toLowerCase()} de granizo ${when(rk.hail)}`
     : rk.storm.lvl ? `Riesgo ${LVL[rk.storm.lvl].toLowerCase()} de tormenta ${when(rk.storm)}`
     : rk.wind.lvl ? `Ráfagas fuertes ${when(rk.wind)}`
@@ -659,6 +715,7 @@ async function load() {
 
 $('#refresh').onclick = () => { smnCache = null; load(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load(); }, 180e3); // con la app abierta, refresca cada 3 min
 
 /* ---------- Tema: automático / claro / oscuro ---------- */
 const LS_THEME = 'ac.theme';
@@ -688,6 +745,8 @@ applyTheme(false);
 
 /* ---------- Novedades (historial de versiones para el usuario) ---------- */
 const NEWS = [
+  ['1.16', '19/11/2026', ['Con una tormenta encima reacciona más rápido: si hay muchos rayos cerca en los últimos 5 minutos, el riesgo sube y el titular avisa “Tormenta fuerte encima de tu zona”.', 'Con la app abierta, los datos se actualizan solos cada 3 minutos.']],
+  ['1.15.1', '16/11/2026', ['Al tocar un día, el resumen arranca diciendo qué significa el ícono (soleado, nublado, llovizna…).']],
   ['1.15', '16/11/2026', ['Rayos más al día: se actualizan cada 5 minutos.', 'Tocá un día en “Próximos días” para ver un resumen: lluvia, tormentas, granizo, viento y UV.', 'Los nombres largos de lugar se acortan y el botón “＋” para agregar lugares queda siempre a la vista.', 'Las alertas de zonas vecinas indican también la dirección.']],
   ['1.14', '15/11/2026', ['El titular, el gráfico por hora y los próximos días ahora coinciden con las alertas del SMN que mencionan granizo.', 'Si hay una alerta del SMN en una zona vecina (a menos de 20 km), la app lo avisa con la distancia y el departamento.']],
   ['1.13', '14/11/2026', ['Cada alerta dice qué hacer según su color, como lo indica el SMN: Informate, Preparate o Seguí las instrucciones oficiales.', 'Las advertencias (niebla, ceniza, polvo, humo) se muestran en violeta.']],
