@@ -2,6 +2,9 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.17.1 — 08/12/2026
+- Aviso a muy corto plazo (ACP) del SMN ahora manda: tormenta → Alto, granizo → Alto si lo menciona (también la tarjeta de rayos si hay rayos a <20 km), ráfagas/viento → Moderado. "Alertas oficiales" lo lista (borde rojo) en vez de "Sin alertas vigentes". Caso real: 08/12 20:15, San Luis.
+
 ## v1.17 — 08/12/2026
 - Rumbo de la tormenta (`stormTrack`): sigue el centro de los rayos de la tormenta más cercana cada 10 min (30–40 min hacia atrás), ajusta una recta y proyecta. Mensajes: encima / llegando / se mueve hacia tu zona / pasaría cerca / por ahora se aleja / casi quieta; flecha en el mapa. Descarta saltos entre tormentas (>120 km/h o recta que no ajusta) y rayos sueltos; el alcance considera el tamaño de la tormenta.
 - Auditoría con backtest (5 tormentas reales de Cuyo, ~126.000 casos, código real de la app): "encima" acierta 90%; "se mueve hacia tu zona" → llegó en ≤45 min 47% (base 20%); hora exacta ±10 min solo ~20–25%, por eso no se muestran minutos; "se aleja" → igual llegó 10%.

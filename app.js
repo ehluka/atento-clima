@@ -535,7 +535,7 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   const a = analyze(f), c = f.current, day = c.is_day ?? 1;
   let ray = null;
   try { if (!rayErr && rayData) ray = rayosNear(rayData, coords.lat, coords.lon); } catch { ray = null; }
-  const rayLvl = ray && ray.age <= 20 ? ray.lvl : 0;
+  let rayLvl = ray && ray.age <= 20 ? ray.lvl : 0;
   // Datos SMN con error o con más de 2 h sin actualizar: no afirmar "sin alertas".
   if (!smnErr && (smnData?.error || !smnData?.updated || Date.now() - Date.parse(smnData.updated) > 2 * 3600e3)) smnErr = true;
   const hits = smnErr ? [] : smnFor(smnData, coords.lat, coords.lon, place.prov);
@@ -553,6 +553,13 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     if (/viento|zonda/.test(t)) keys.push('wind');
     if (/granizo/.test(t + ' ' + norm(x.description))) keys.push('hail');
     for (const k of keys) if (lv > rk[k].lvl) rk[k] = { lvl: lv, at: new Date(Math.max(on, now)), smn: on <= now ? 'ahora' : 'luego' };
+  }
+  // Aviso a muy corto plazo (tormenta severa ya en curso): manda sobre el pronóstico y los rayos
+  for (const x of acp) {
+    const t = norm(x.event + ' ' + x.headline + ' ' + x.description), up = (k, lv) => { if (lv >= rk[k].lvl) rk[k] = { lvl: lv, at: new Date(now), smn: 'ahora' }; };
+    up('storm', 3);
+    if (/granizo/.test(t)) { up('hail', 3); if (ray && ray.age <= 20 && ray.near && ray.near.km <= 20) { ray.lvl = Math.max(ray.lvl, 3); rayLvl = ray.lvl; } }
+    if (/rafaga|viento/.test(t)) up('wind', 2);
   }
   // Las alertas con granizo también suben el gráfico por hora y los próximos días (así nada se contradice)
   const off = offsetStr(f.utc_offset_seconds), dayHail = { ...a.dayHail };
@@ -611,12 +618,14 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     <p class="muted small">Estimación propia según el pronóstico y las alertas del SMN. No reemplaza los avisos oficiales.</p></section>`;
 
   // Alertas oficiales
-  html += `<section class="card alert lvl-${smnMax}"><h3 class="h-sub">Alertas oficiales<small>Servicio Meteorológico Nacional (SMN)</small></h3>`;
+  html += `<section class="card alert lvl-${acp.length ? 3 : smnMax}"><h3 class="h-sub">Alertas oficiales<small>Servicio Meteorológico Nacional (SMN)</small></h3>`;
   if (smnErr) html += `<p class="muted">No se pudieron leer las alertas del SMN. <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver en smn.gob.ar</a></p>`;
   else {
     const badge = x => isAdv(x) ? '<span class="badge b-adv">Advertencia</span>' : `<span class="badge b-${x.level || 1}">${SMN_LVL[x.level] || esc(x.severity)}</span>`;
     const vig = x => (onT(x) <= now ? '<b class="' + (isAdv(x) ? 't-adv' : 't-' + (x.level || 1)) + '">Vigente ahora</b>' : 'Desde ' + fmtWhen(new Date(x.onset))) + (x.expires ? ' · hasta ' + fmtWhen(new Date(x.expires)) : '');
-    if (!smn.length) html += `<p class="muted">Sin alertas vigentes para este lugar.</p>`;
+    if (acp.length) html += `<ul class="list">${acp.map(x => `<li><div class="row"><b>${esc(x.event || x.headline)}</b><span class="badge b-3">Aviso a muy corto plazo</span></div>
+      <div class="muted"><b class="t-3">Vigente ahora</b>${x.expires ? ' · hasta ' + fmtWhen(new Date(x.expires)) : ''} · detalle arriba</div></li>`).join('')}</ul>`;
+    if (!smn.length && !acp.length) html += `<p class="muted">Sin alertas vigentes para este lugar.</p>`;
     else html += `<ul class="list">${smn.map(x => `<li>
       <div class="row"><b>${esc(x.event)}</b>${badge(x)}</div>
       ${isAdv(x) ? '' : `<div class="small t-${x.level || 1}"><b>${(/temperatura|calor|frio/.test(norm(x.event)) ? SMN_HEALTH : SMN_DO)[x.level || 1]}</b></div>`}
@@ -746,6 +755,7 @@ applyTheme(false);
 
 /* ---------- Novedades (historial de versiones para el usuario) ---------- */
 const NEWS = [
+  ['1.17.1', '08/12/2026', ['Con un aviso a muy corto plazo del SMN, el riesgo de granizo, tormenta y viento sube en consecuencia y el aviso figura también en “Alertas oficiales”.']],
   ['1.17', '08/12/2026', ['Nuevo: rumbo de la tormenta. La tarjeta de rayos indica si la tormenta se mueve hacia tu zona, pasa cerca o se aleja, y al abrirla una flecha marca hacia dónde va. Es orientativo.']],
   ['1.16', '19/11/2026', ['Con una tormenta encima reacciona más rápido: si hay muchos rayos cerca en los últimos 5 minutos, el riesgo sube y el titular avisa “Tormenta fuerte encima de tu zona”.', 'Con la app abierta, los datos se actualizan solos cada 3 minutos.']],
   ['1.15.1', '16/11/2026', ['Al tocar un día, el resumen arranca diciendo qué significa el ícono (soleado, nublado, llovizna…).']],
