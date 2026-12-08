@@ -5,24 +5,37 @@ const chunk = src.slice(src.indexOf('const raySub'), src.indexOf('function polar
 let NOW = 0; class FDate extends Date { static now() { return NOW; } }
 const ctx = { Date: FDate, Math, console }; vm.createContext(ctx);
 vm.runInContext(chunk + '\nthis.rayosNear = rayosNear; this.raySub = raySub; this.TRK = TRK;', ctx);
-const AGE = 3, GRID = 0.1, HIT_KM = 10;
+const AGE = 3, GRID = 0.15, HIT_KM = 10;
 const kmd = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * 111.2, (lo1 - lo2) * 111.2 * Math.cos(la1 * Math.PI / 180));
 function run(name, opts) {
   Object.assign(ctx.TRK, opts);
   const E = JSON.parse(zlib.gunzipSync(fs.readFileSync(`prueba/bt/${name}.json.gz`)));
-  const byM = new Map(); for (const [m, la, lo, n] of E.f) { if (!byM.has(m)) byM.set(m, []); byM.get(m).push([la / 100, lo / 100, n]); }
-  const cnt = (lat, lon, a, b) => { let s = 0; for (let m = a; m < b; m++) for (const [la, lo, n] of byM.get(m) || []) if (Math.abs(la - lat) < .1 && Math.abs(lo - lon) < .12 && kmd(lat, lon, la, lo) <= HIT_KM) s += n; return s; };
-  const arrival = (lat, lon, from, H) => { for (let m = from; m <= from + H; m++) if (cnt(lat, lon, m, m + 5) >= 3) return m - from; return null; };
+  const byM = new Map(), bins = new Map(); // bins: celda de 0,1° + minuto -> rayos
+  for (const [m, la, lo, n] of E.f) {
+    if (!byM.has(m)) byM.set(m, []); byM.get(m).push([la / 100, lo / 100, n]);
+    const k = m + ':' + Math.floor(la / 10) + ':' + Math.floor(lo / 10); if (!bins.has(k)) bins.set(k, []); bins.get(k).push([la / 100, lo / 100, n]);
+  }
+  const cache = new Map();
+  const cntM = (lat, lon, m) => { // rayos a ≤10 km en el minuto m
+    const ck = m + ':' + lat.toFixed(2) + ':' + lon.toFixed(2); if (cache.has(ck)) return cache.get(ck);
+    let s = 0; const bi = Math.floor(lat * 10), bj = Math.floor(lon * 10);
+    for (let i = bi - 1; i <= bi + 1; i++) for (let j = bj - 2; j <= bj + 2; j++) for (const [la, lo, n] of bins.get(m + ':' + i + ':' + j) || []) if (kmd(lat, lon, la, lo) <= HIT_KM) s += n;
+    cache.set(ck, s); return s;
+  };
+  const cnt = (lat, lon, a, b) => { let s = 0; for (let m = a; m < b; m++) s += cntM(lat, lon, m); return s; };
+  const arrival = (lat, lon, from, H) => { let w = cnt(lat, lon, from, from + 5); for (let m = from; m <= from + H; m++) { if (w >= 3) return m - from; w += cntM(lat, lon, m + 5) - cntM(lat, lon, m); } return null; };
   const R = [];
   for (let t0 = E.m0 + 40; t0 + AGE + 75 <= E.m1; t0 += 5) {
     const f = []; for (let m = t0 - 39; m <= t0; m++) for (const [la, lo, n] of byM.get(m) || []) f.push([Math.round(la * 100), Math.round(lo * 100), t0 - m, n]);
     if (f.length < 20) continue;
     const d = { t0, f }; NOW = (t0 + AGE) * 60e3;
+    const fb = new Map(); for (const x of f) { const k = Math.floor(x[0] / 10) + ':' + Math.floor(x[1] / 10); if (!fb.has(k)) fb.set(k, []); fb.get(k).push(x); }
+    const sub = (lat, lon) => { const out = [], bi = Math.floor(lat * 10), bj = Math.floor(lon * 10); for (let i = bi - 6; i <= bi + 6; i++) for (let j = bj - 7; j <= bj + 7; j++) for (const x of fb.get(i + ':' + j) || []) out.push(x); return ctx.raySub({ t0, f: out }, lat, lon); };
     const rec = f.filter(x => x[2] < 10), cand = new Set();
-    for (const [la, lo] of rec) for (let i = -6; i <= 6; i++) for (let j = -7; j <= 7; j++) cand.add((Math.round(la / 100 / GRID) + i) + ',' + (Math.round(lo / 100 / GRID) + j));
+    for (const [la, lo] of rec) for (let i = -4; i <= 4; i++) for (let j = -5; j <= 5; j++) cand.add((Math.round(la / 100 / GRID) + i) + ',' + (Math.round(lo / 100 / GRID) + j));
     for (const key of cand) {
       const [gi, gj] = key.split(',').map(Number), lat = gi * GRID, lon = gj * GRID;
-      const r = ctx.rayosNear(ctx.raySub(d, lat, lon), lat, lon), mv = r.mv, from = t0 + AGE;
+      const r = ctx.rayosNear(sub(lat, lon), lat, lon), mv = r.mv, from = t0 + AGE;
       const over = cnt(lat, lon, from - 10, from) >= 3, arr = arrival(lat, lon, from, 75);
       R.push({ k: mv ? mv.k : 'nada', eta: mv?.eta, ts: mv?.ts, over, arr });
     }

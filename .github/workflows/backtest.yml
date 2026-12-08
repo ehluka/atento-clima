@@ -11,16 +11,21 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: prueba/bt
           key: bt-${{ hashFiles('prueba/bt_build.py') }}
           restore-keys: bt-
       - run: pip install -q numpy h5py
       - run: python3 prueba/bt_build.py 2>&1 | tee prueba/bt_build.log
-      - run: node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_eval.log
-      - run: VARIANTS='[{"minCs":2},{"minCs":3},{"minCs":3,"hit":15},{"minCs":3,"maxRms":3},{"minCs":4}]' node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_var.log
-      - run: |
+      - uses: actions/cache/save@v4
+        with:
+          path: prueba/bt
+          key: bt-${{ hashFiles('prueba/bt_build.py') }}-${{ github.run_id }}
+      - run: timeout 15m node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_eval.log
+      - run: timeout 20m env VARIANTS='[{"minCs":2},{"minCs":3},{"minCs":3,"kR":1},{"minCs":3,"kR":2},{"minCs":3,"maxRms":3},{"minCs":4}]' node prueba/bt_eval.js prueba/site/app.js 2>&1 | tee prueba/bt_var.log
+      - if: always()
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prueba/bt_*.log && git commit -m "Backtest [skip ci]" || true

@@ -216,7 +216,7 @@ function rayosNear(d, lat, lon) {
 }
 // Rumbo de la tormenta más cercana: centro de sus rayos cada 10 min (hacia atrás, siguiéndola) y recta por esos centros.
 const dirOf = (x, y) => DIRS[Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8];
-const TRK = { minN: 5, minCs: 3, maxKmh: 120, maxRms: 5, hit: 12, over: 8, maxEta: 60 };
+const TRK = { minN: 5, minCs: 3, maxKmh: 120, maxRms: 5, hit: 10, kR: 1.5, over: 8, maxEta: 60 };
 function stormTrack(P, age, o = TRK) {
   // Semilla: el rayo reciente más cercano que tenga una tormenta alrededor (no un rayo suelto)
   const rec = P.filter(p => p.ago < 10), near20 = (c, q) => q.filter(p => Math.hypot(p.x - c.x, p.y - c.y) <= 20).reduce((s, p) => s + p.n, 0);
@@ -229,6 +229,7 @@ function stormTrack(P, age, o = TRK) {
     const n = q.reduce((s, p) => s + p.n, 0);
     if (n < o.minN) break;
     c = { x: q.reduce((s, p) => s + p.x * p.n, 0) / n, y: q.reduce((s, p) => s + p.y * p.n, 0) / n };
+    if (!w) c.R = Math.sqrt(q.reduce((s, p) => s + p.n * ((p.x - c.x) ** 2 + (p.y - c.y) ** 2), 0) / n); // tamaño de la tormenta
     cs.push({ t: w * 10 + 5, ...c });
   }
   if (cs.length < o.minCs) return null;
@@ -243,14 +244,14 @@ function stormTrack(P, age, o = TRK) {
   const mv = kmh < 10 ? 'casi quieta' : `avanza hacia el ${dirOf(vx, vy)}`;
   if (d <= o.over) return { ...base, k: 'encima', txt: `Encima de tu zona · ${mv}` };
   if (kmh < 10) return { ...base, k: 'quieta', txt: `Tormenta casi quieta, a unos ${r5(d)} km al ${dirOf(X, Y)}` };
-  const ts = -(X * vx + Y * vy) / v2, dmin = Math.hypot(X + vx * ts, Y + vy * ts);
-  if (ts > 0 && dmin <= o.hit) {
-    if (d <= o.hit) return { ...base, k: 'acerca', txt: `Llegando desde el ${dirOf(X, Y)}`, eta: 0 };
-    const b = 2 * (X * vx + Y * vy), cc = d * d - o.hit * o.hit, t1 = (-b - Math.sqrt(b * b - 4 * v2 * cc)) / (2 * v2);
+  const H = o.hit + Math.min(15, o.kR * cs[0].R), ts = -(X * vx + Y * vy) / v2, dmin = Math.hypot(X + vx * ts, Y + vy * ts);
+  if (ts > 0 && dmin <= H) {
+    if (d <= H) return { ...base, k: 'acerca', txt: `Llegando desde el ${dirOf(X, Y)}`, eta: 0 };
+    const b = 2 * (X * vx + Y * vy), cc = d * d - H * H, t1 = (-b - Math.sqrt(b * b - 4 * v2 * cc)) / (2 * v2);
     if (t1 <= o.maxEta) return { ...base, k: 'acerca', txt: `Se acerca desde el ${dirOf(X, Y)} · llegaría en unos ${r5(t1)} min`, eta: t1 };
     return { ...base, k: 'lejos', txt: `Avanza hacia tu zona desde el ${dirOf(X, Y)}, todavía lejos` };
   }
-  if (ts > 0 && dmin <= 30 && ts <= o.maxEta) return { ...base, k: 'pasa', txt: `Pasaría a unos ${r5(dmin)} km al ${dirOf(X + vx * ts, Y + vy * ts)}`, ts, dmin };
+  if (ts > 0 && dmin <= H + 20 && ts <= o.maxEta) return { ...base, k: 'pasa', txt: `Pasaría a unos ${r5(Math.max(dmin - Math.min(15, o.kR * cs[0].R), o.hit))} km al ${dirOf(X + vx * ts, Y + vy * ts)}`, ts, dmin };
   if (ts > 0) return { ...base, k: 'mueve', txt: `Avanza hacia el ${dirOf(vx, vy)}` };
   return { ...base, k: 'aleja', txt: `Se aleja hacia el ${dirOf(vx, vy)}` };
 }
