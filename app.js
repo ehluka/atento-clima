@@ -542,6 +542,11 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   const acpStale = !smnErr && (smnData.acp_error || Date.now() - Date.parse(smnData.updated) > 30 * 60e3);
   const acp = acpStale ? [] : hits.filter(x => x.kind === 'acp');
   const now = Date.now(), onT = x => x.onset ? Date.parse(x.onset) : 0;
+  // Avisos a muy corto plazo cercanos: el polígono no cubre el lugar, pero está a ≤15 km o el aviso nombra el departamento
+  const selfName = norm((place.gps ? gpsName.name : place.name) || '').replace(/^(departamento|partido)( de)? /, ''), provN = norm(place.gps ? gpsName.prov || '' : place.prov || '').replace(/^provincia de /, '');
+  const acpNear = (smnErr || acpStale) ? [] : (smnData.alerts || []).filter(x => x.kind === 'acp' && x.polygons?.length && !(x.expires && Date.parse(x.expires) < now) && !hits.includes(x))
+    .map(x => { const km = Math.min(...x.polygons.map(p => polyKm(coords.lat, coords.lon, p))), ar = norm(x.area || ''); return { ...x, km, dep: selfName.length > 3 && ar.includes(selfName) && (!provN || ar.includes(provN)) }; })
+    .filter(x => x.km <= 15 || (x.dep && x.km <= 40)).sort((p, q) => p.km - q.km).slice(0, 1);
   const smn = hits.filter(x => x.kind !== 'acp').sort((p, q) => (onT(p) > now) - (onT(q) > now) || onT(p) - onT(q) || (q.level || 1) - (p.level || 1));
   // Las fichas de riesgo también toman las alertas oficiales de las próximas 24 h (si son más altas que el pronóstico)
   const rk = { hail: { ...a.hail }, storm: { ...a.storm }, wind: { ...a.wind } };
@@ -561,6 +566,10 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     if (/granizo/.test(t)) { up('hail', 3); if (ray && ray.age <= 20 && ray.near && ray.near.km <= 20) { ray.lvl = Math.max(ray.lvl, 3); rayLvl = ray.lvl; } }
     if (/rafaga|viento/.test(t)) up('wind', 2);
   }
+  for (const x of acpNear) {
+    const t = norm(x.event + ' ' + x.headline + ' ' + x.description), up = (k, lv) => { if (lv >= rk[k].lvl) rk[k] = { lvl: lv, at: new Date(now), smn: 'ahora' }; };
+    up('storm', 2); if (/granizo/.test(t)) up('hail', 2);
+  }
   // Las alertas con granizo también suben el gráfico por hora y los próximos días (así nada se contradice)
   const off = offsetStr(f.utc_offset_seconds), dayHail = { ...a.dayHail };
   for (const x of smn) {
@@ -572,14 +581,16 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   const near = smnErr ? [] : smnNear(smnData, coords.lat, coords.lon, hits)
     .sort((p, q) => (onT(p) > now) - (onT(q) > now) || onT(p) - onT(q) || (q.level || 1) - (p.level || 1));
   const smnMax = smn.reduce((m, x) => isAdv(x) ? m : Math.max(m, x.level || 1), 0);
-  const top = Math.max(rk.hail.lvl, rk.storm.lvl, rk.wind.lvl, smnMax, acp.length ? 3 : 0, rayLvl);
+  const top = Math.max(rk.hail.lvl, rk.storm.lvl, rk.wind.lvl, smnMax, acp.length ? 3 : acpNear.length ? 2 : 0, rayLvl);
   levels[place.id] = top; renderChips();
 
   const near24 = near.filter(x => !isAdv(x) && onT(x) <= now + 24 * 3600e3), nearKm = near24.length ? Math.min(...near24.map(x => x.km)) : null;
   const when = r =>r.smn === 'ahora' ? 'ahora' : fmtWhen(r.at);
   const head = acp.length ? 'Tormenta fuerte en curso en tu zona'
     : rayLvl && ray.strong ? 'Tormenta fuerte encima de tu zona'
+    : acpNear.length ? `Aviso del SMN a ${Math.max(1, Math.round(acpNear[0].km))} km: ${cap(norm(acpNear[0].event || 'tormenta'))}`
     : rayLvl ? `${ray.near ? 'Rayos ' + distTxt(ray.near) : 'Rayos cerca'}: riesgo ${LVL[rayLvl].toLowerCase()} de granizo`
+    : ray && ray.age <= 20 && ray.mv && (ray.mv.k === 'encima' || (ray.mv.k === 'acerca' && !ray.mv.eta)) ? (ray.mv.k === 'encima' ? 'Tormenta encima de tu zona' : `Tormenta llegando desde el ${dirOf(ray.mv.px, ray.mv.py)}`)
     : ray && ray.age <= 20 && ray.near && ray.near.km <= 20 ? `Rayos ${distTxt(ray.near)}: atento al cielo`
     : rk.hail.lvl ? `Riesgo ${LVL[rk.hail.lvl].toLowerCase()} de granizo ${when(rk.hail)}`
     : rk.storm.lvl ? `Riesgo ${LVL[rk.storm.lvl].toLowerCase()} de tormenta ${when(rk.storm)}`
@@ -609,6 +620,10 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     <p class="muted">${x.expires ? 'Válido hasta ' + fmtWhen(new Date(x.expires)) + '. ' : ''}${x.area ? 'Zona: ' + esc(x.area.slice(0, 160)) + '.' : ''}</p>
     ${x.instruction ? `<details><summary class="muted">Qué hacer</summary><p>${esc(x.instruction)}</p></details>` : ''}</section>`);
 
+  acpNear.forEach(x => html += `<section class="card acp acp-near"><div class="acp-tag"><span class="pulse"></span>AVISO A MUY CORTO PLAZO · SMN · ${x.km < 1 ? 'A MENOS DE 1 KM' : 'A ' + Math.round(x.km) + ' KM'}</div>
+    <h3>${esc(x.event || x.headline)}</h3>
+    ${x.description ? `<p>${esc(x.description)}</p>` : ''}
+    <p class="muted">${x.dep ? 'El aviso incluye tu departamento, pero el área de la tormenta todavía no llega a este lugar. ' : 'El área de la tormenta está cerca, todavía no sobre este lugar. '}${x.expires ? 'Válido hasta ' + fmtWhen(new Date(x.expires)) + '.' : ''}</p></section>`);
   // Rayos cerca (ahora)
   html += rayosCard(ray, rayErr || !ray);
 
@@ -618,14 +633,16 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     <p class="muted small">Estimación propia según el pronóstico y las alertas del SMN. No reemplaza los avisos oficiales.</p></section>`;
 
   // Alertas oficiales
-  html += `<section class="card alert lvl-${acp.length ? 3 : smnMax}"><h3 class="h-sub">Alertas oficiales<small>Servicio Meteorológico Nacional (SMN)</small></h3>`;
+  html += `<section class="card alert lvl-${acp.length ? 3 : Math.max(smnMax, acpNear.length ? 2 : 0)}"><h3 class="h-sub">Alertas oficiales<small>Servicio Meteorológico Nacional (SMN)</small></h3>`;
   if (smnErr) html += `<p class="muted">No se pudieron leer las alertas del SMN. <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver en smn.gob.ar</a></p>`;
   else {
     const badge = x => isAdv(x) ? '<span class="badge b-adv">Advertencia</span>' : `<span class="badge b-${x.level || 1}">${SMN_LVL[x.level] || esc(x.severity)}</span>`;
     const vig = x => (onT(x) <= now ? '<b class="' + (isAdv(x) ? 't-adv' : 't-' + (x.level || 1)) + '">Vigente ahora</b>' : 'Desde ' + fmtWhen(new Date(x.onset))) + (x.expires ? ' · hasta ' + fmtWhen(new Date(x.expires)) : '');
     if (acp.length) html += `<ul class="list">${acp.map(x => `<li><div class="row"><b>${esc(x.event || x.headline)}</b><span class="badge b-3">Aviso a muy corto plazo</span></div>
       <div class="muted"><b class="t-3">Vigente ahora</b>${x.expires ? ' · hasta ' + fmtWhen(new Date(x.expires)) : ''} · detalle arriba</div></li>`).join('')}</ul>`;
-    if (!smn.length && !acp.length) html += `<p class="muted">Sin alertas vigentes para este lugar.</p>`;
+    if (acpNear.length) html += `<ul class="list">${acpNear.map(x => `<li><div class="row"><b>${esc(x.event || x.headline)}</b><span class="badge b-2">Aviso a muy corto plazo · a ${Math.max(1, Math.round(x.km))} km</span></div>
+      <div class="muted"><b class="t-2">Vigente cerca</b>${x.expires ? ' · hasta ' + fmtWhen(new Date(x.expires)) : ''} · detalle arriba</div></li>`).join('')}</ul>`;
+    if (!smn.length && !acp.length && !acpNear.length) html += `<p class="muted">Sin alertas vigentes para este lugar.</p>`;
     else html += `<ul class="list">${smn.map(x => `<li>
       <div class="row"><b>${esc(x.event)}</b>${badge(x)}</div>
       ${isAdv(x) ? '' : `<div class="small t-${x.level || 1}"><b>${(/temperatura|calor|frio/.test(norm(x.event)) ? SMN_HEALTH : SMN_DO)[x.level || 1]}</b></div>`}
@@ -636,7 +653,7 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
       <div class="row"><b>${esc(x.event)}</b>${badge(x)}</div>
       <div class="muted small">${x.km < 1 ? 'A menos de 1 km' : 'A ' + Math.round(x.km) + ' km'}${x.area ? ', ' + esc(x.area.slice(0, 60)) : zoneTag(x, place.gps ? (gpsName.name || '').replace(/^(Departamento|Partido)( de)? /i, '') : place.name)}</div>
       <div class="muted small">${vig(x)}</div></li>`).join('')}</ul></div>`;
-    html += `<p class="muted small">${acp.length ? '' : acpStale ? 'Avisos a muy corto plazo: no disponibles ahora. ' : 'Sin avisos a muy corto plazo en tu zona. '}Actualizado ${fmtAgo(Date.parse(smnData.updated))} ·
+    html += `<p class="muted small">${acp.length || acpNear.length ? '' : acpStale ? 'Avisos a muy corto plazo: no disponibles ahora. ' : 'Sin avisos a muy corto plazo en tu zona. '}Actualizado ${fmtAgo(Date.parse(smnData.updated))} ·
       <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar</a></p>`;
   }
   html += `</section>`;
@@ -755,6 +772,7 @@ applyTheme(false);
 
 /* ---------- Novedades (historial de versiones para el usuario) ---------- */
 const NEWS = [
+  ['1.17.2', '08/12/2026', ['Si hay un aviso a muy corto plazo del SMN a pocos km, o que nombra tu departamento, la app lo muestra con la distancia.', 'Cuando la tormenta está llegando o encima, el titular lo dice.']],
   ['1.17.1', '08/12/2026', ['Con un aviso a muy corto plazo del SMN, el riesgo de granizo, tormenta y viento sube en consecuencia y el aviso figura también en “Alertas oficiales”.']],
   ['1.17', '08/12/2026', ['Nuevo: rumbo de la tormenta. La tarjeta de rayos indica si la tormenta se mueve hacia tu zona, pasa cerca o se aleja, y al abrirla una flecha marca hacia dónde va. Es orientativo.']],
   ['1.16', '19/11/2026', ['Con una tormenta encima reacciona más rápido: si hay muchos rayos cerca en los últimos 5 minutos, el riesgo sube y el titular avisa “Tormenta fuerte encima de tu zona”.', 'Con la app abierta, los datos se actualizan solos cada 3 minutos.']],

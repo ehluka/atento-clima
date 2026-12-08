@@ -175,3 +175,4 @@ html:not(.is-dark) .card svg path[d^="M18 44"]{stroke:#64748b;stroke-width:1.4}
 .rm-mv{font-size:.8rem;font-weight:700;margin-top:2px}
 .mv-acerca,.mv-encima{color:var(--high-t)}.mv-pasa{color:var(--mid-t)}.mv-aleja{color:var(--ok-t)}.mv-quieta,.mv-mueve,.mv-lejos{color:var(--muted)}
 .mv-ln{stroke:#ef4444;stroke-width:2.2;stroke-linecap:round}.mv-ah{fill:#ef4444}
+.acp-near{border-color:#f97316;background:color-mix(in srgb,#f97316 10%,var(--card))}.acp-near .acp-tag{color:#f97316}

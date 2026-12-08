@@ -131,7 +131,12 @@ def parse_alert(root, url=""):
     return fix_times(out)
 
 def fetch_feed(kind, feed, used, done):
-    root = strip(ET.fromstring(get(feed)))
+    for n in range(3):  # a veces el SMN devuelve el índice cortado o mal formado: se reintenta
+        try:
+            root = strip(ET.fromstring(get(feed))); break
+        except ET.ParseError:
+            if n == 2: raise
+            time.sleep(5 * (n + 1))
     alerts = []
     if root.tag == "alert":
         alerts = parse_alert(root, feed)
@@ -178,6 +183,20 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"[{kind}] ERROR {e}", file=sys.stderr)
             data["error" if kind == "alerta" else "acp_error"] = str(e)[:300]
+    # Si un índice falló igual, se conservan los avisos de la corrida anterior (si son recientes), sin marcar error
+    try:
+        prev = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else None
+    except Exception:
+        prev = None
+    for kind, key, maxage in (("alerta", "error", 3 * 3600), ("acp", "acp_error", 20 * 60)):
+        if key in data and prev and key not in prev:
+            orig = prev.get("previos", {}).get(kind, prev["updated"])  # no encadenar copias viejas
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(orig)).total_seconds()
+            if age <= maxage:
+                keep = [a for a in prev.get("alerts", []) if a.get("kind", "alerta") == kind and not (a.get("expires") and a["expires"] < now)]
+                data["alerts"] += keep
+                data.setdefault("previos", {})[kind] = orig
+                print(f"[{kind}] índice con error ({data.pop(key)}): se conservan {len(keep)} avisos de {orig}", file=sys.stderr)
     if state["faltan"]:
         data["faltan"] = state["faltan"]
         print(f"Faltan {state['faltan']} avisos ({state['stop']}): se bajan en la próxima corrida", file=sys.stderr)

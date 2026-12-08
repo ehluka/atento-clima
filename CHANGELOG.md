@@ -2,6 +2,11 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.17.2 — 08/12/2026
+- Avisos a muy corto plazo cercanos: si el polígono no cubre el lugar pero está a ≤15 km, o el aviso nombra el departamento (≤40 km), se muestra tarjeta naranja con distancia, figura en Alertas oficiales y sube tormenta/granizo a Moderado. Caso real 08/12 20:29: Santa Rosa y San Martín (Mendoza) nombradas en el aviso pero fuera del polígono.
+- Titular con el rumbo: "Tormenta llegando desde el X" / "Tormenta encima de tu zona" cuando no hay otra cosa más importante.
+- smn.py: el índice del SMN llegó mal formado (20:25) y se perdían todas las alertas comunes. Ahora reintenta 3 veces y, si falla, conserva las alertas de la última corrida buena (≤3 h; avisos a muy corto plazo ≤20 min), sin encadenar copias.
+
 ## v1.17.1 — 08/12/2026
 - Aviso a muy corto plazo (ACP) del SMN ahora manda: tormenta → Alto, granizo → Alto si lo menciona (también la tarjeta de rayos si hay rayos a <20 km), ráfagas/viento → Moderado. "Alertas oficiales" lo lista (borde rojo) en vez de "Sin alertas vigentes". Caso real: 08/12 20:15, San Luis.
 
