@@ -2,6 +2,9 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.16.1 — 08/12/2026
+- El cron de GitHub casi dejó de disparar (3 a 8 h entre ejecuciones): el 08/12 los rayos llegaron a 399 min y las alertas SMN quedaron viejas ("No se pudieron leer"). Ahora `rayos-continuo.yml` se relanza solo al terminar (workflow_dispatch con GITHUB_TOKEN, permitido por GitHub), también trae las alertas SMN cada 10 min a la rama `datos`, y la app usa la copia más nueva sin error. El cron horario queda de respaldo.
+
 ## v1.16 — 19/11/2026
 - Comparación en vivo con Piedra Libre (19/11 07:30, tormenta sobre San Luis): mismos datos (108 rayos en 5 min a <20 km, el más cercano a ~4 km), pero nosotros quedábamos en "moderado" y con datos de hace 5–10 min.
 - Criterio rápido de rayos además del calibrado (10 km / 30 min): ≥30 rayos a <20 km en los últimos 5 min → moderado, ≥100 → alto; salto brusco en los últimos 10 min con rayos a <20 km → moderado. Con ≥100 y el más cercano a ≤10 km el titular dice "Tormenta fuerte encima de tu zona".

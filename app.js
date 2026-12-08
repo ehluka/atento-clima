@@ -1,5 +1,5 @@
 'use strict';
-/* Atento Clima — alertas por ubicación. Sin servidor: Open-Meteo, USGS y SMN (vía data/alerts.json). */
+/* Atento Clima — alertas por ubicación. Sin servidor: Open-Meteo, USGS y SMN (vía alerts.json). */
 
 const LS_PLACES = 'ac.places', LS_SEL = 'ac.sel', LS_CACHE = 'ac.cache.', LS_GEO = 'ac.geoname';
 const LVL = ['Sin riesgo', 'Bajo', 'Moderado', 'Alto'];
@@ -163,7 +163,11 @@ function quakesURL(lat, lon) {
 
 async function getSMN() {
   if (smnCache && Date.now() - smnCache.t < 5 * 60e3) return smnCache.d;
-  const d = await getJSON('data/alerts.json?t=' + Date.now());
+  // Copia cada 10 min (rama "datos") y la del sitio: se usa la más nueva
+  const r = await Promise.allSettled([getJSON('https://raw.githubusercontent.com/ehluka/atento-clima/datos/alerts.json?t=' + Date.now()), getJSON('data/alerts.json?t=' + Date.now())]);
+  const ok = r.filter(x => x.status === 'fulfilled' && x.value?.updated && !x.value.error).map(x => x.value);
+  if (!ok.length) throw new Error('sin alertas');
+  const d = ok.reduce((m, x) => Date.parse(x.updated) > Date.parse(m.updated) ? x : m);
   smnCache = { t: Date.now(), d };
   return d;
 }
