@@ -2,6 +2,9 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.17.3 — 10/12/2026
+- Proceso de datos: cada tanda arranca con la última copia buena de alerts.json (antes la primera descarga de cada tanda no tenía respaldo) y el índice del SMN se reintenta también ante 503/errores de red. Control de 24 h (08–09/12): el proceso se relanzó solo 3 veces sin huecos.
+
 ## v1.17.2 — 08/12/2026
 - Avisos a muy corto plazo cercanos: si el polígono no cubre el lugar pero está a ≤15 km, o el aviso nombra el departamento (≤40 km), se muestra tarjeta naranja con distancia, figura en Alertas oficiales y sube tormenta/granizo a Moderado. Caso real 08/12 20:29: Santa Rosa y San Martín (Mendoza) nombradas en el aviso pero fuera del polígono.
 - Titular con el rumbo: "Tormenta llegando desde el X" / "Tormenta encima de tu zona" cuando no hay otra cosa más importante.

@@ -39,6 +39,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # arranca con la última copia buena de las alertas (si el SMN falla en la primera descarga, se conserva)
+          curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/datos/alerts.json" -o /tmp/prev.json \
+            && python3 -c "import json,sys; d=json.load(open('/tmp/prev.json')); sys.exit(1 if d.get('error') else 0)" \
+            && cp /tmp/prev.json /tmp/datos/alerts.json || true
           cd "$GITHUB_WORKSPACE"
           fin=$((SECONDS + 330 * 60))
           i=0

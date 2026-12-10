@@ -131,10 +131,10 @@ def parse_alert(root, url=""):
     return fix_times(out)
 
 def fetch_feed(kind, feed, used, done):
-    for n in range(3):  # a veces el SMN devuelve el índice cortado o mal formado: se reintenta
+    for n in range(3):  # a veces el SMN devuelve el índice cortado, mal formado o 503: se reintenta
         try:
             root = strip(ET.fromstring(get(feed))); break
-        except ET.ParseError:
+        except (ET.ParseError, urllib.error.URLError, OSError):
             if n == 2: raise
             time.sleep(5 * (n + 1))
     alerts = []
