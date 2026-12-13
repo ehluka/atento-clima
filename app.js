@@ -111,13 +111,15 @@ function getGPS() {
 /* ---------- Nombre del lugar por GPS ---------- */
 async function placeName(lat, lon) {
   const key = lat.toFixed(2) + ',' + lon.toFixed(2), c = ls.get(LS_GEO, {});
-  if (c.key === key) return { ...c, name: (c.name || '').replace(/^(Departamento|Partido)( de)? /i, '') };
+  if (c.key === key && c.dep !== undefined) return c;
   const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`);
   const j = await r.json();
-  const adm = (j.localityInfo?.administrative || []).filter(a => a.adminLevel >= 5).sort((a, b) => b.adminLevel - a.adminLevel);
-  const name = (j.city || j.locality || adm[0]?.name || '').replace(/^(Departamento|Partido)( de)? /i, '');
+  const adm = (j.localityInfo?.administrative || []).filter(a => a.adminLevel >= 5).sort((a, b) => a.adminLevel - b.adminLevel);
+  const strip = t => (t || '').replace(/^(Departamento|Partido|Municipio)( de)? /i, '');
+  // Nombre más preciso (localidad o barrio) y aparte el departamento, que es lo que usan los avisos del SMN
+  const dep = strip(adm[0]?.name || j.city), name = strip(j.locality || adm[adm.length - 1]?.name || j.city) || dep;
   const prov = (j.principalSubdivision || '').replace(/^Provincia de /i, '');
-  const out = { key, name, prov };
+  const out = { key, name, dep, prov };
   if (name) ls.set(LS_GEO, out);
   return out;
 }
@@ -543,7 +545,7 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   const acp = acpStale ? [] : hits.filter(x => x.kind === 'acp');
   const now = Date.now(), onT = x => x.onset ? Date.parse(x.onset) : 0;
   // Avisos a muy corto plazo cercanos: el polígono no cubre el lugar, pero está a ≤15 km o el aviso nombra el departamento
-  const selfName = norm((place.gps ? gpsName.name : place.name) || '').replace(/^(departamento|partido)( de)? /, ''), provN = norm(place.gps ? gpsName.prov || '' : place.prov || '').replace(/^provincia de /, '');
+  const selfName = norm((place.gps ? gpsName.dep || gpsName.name : place.name) || '').replace(/^(departamento|partido)( de)? /, ''), provN = norm(place.gps ? gpsName.prov || '' : place.prov || '').replace(/^provincia de /, '');
   const acpNear = (smnErr || acpStale) ? [] : (smnData.alerts || []).filter(x => x.kind === 'acp' && x.polygons?.length && !(x.expires && Date.parse(x.expires) < now) && !hits.includes(x))
     .map(x => { const km = Math.min(...x.polygons.map(p => polyKm(coords.lat, coords.lon, p))), ar = norm(x.area || ''); return { ...x, km, dep: selfName.length > 3 && ar.includes(selfName) && (!provN || ar.includes(provN)) }; })
     .filter(x => x.km <= 15 || (x.dep && x.km <= 40)).sort((p, q) => p.km - q.km).slice(0, 1);
@@ -601,7 +603,7 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
   let html = '';
   if (fromCache) html += `<div class="card muted">Sin conexión: mostrando datos guardados ${fmtAgo(fromCache)}.</div>`;
 
-  const where = place.gps ? (gpsName.name ? [gpsName.name, gpsName.prov].filter(Boolean).join(', ') : 'Tu ubicación') : (place.full || place.name);
+  const where = place.gps ? (gpsName.name ? [gpsName.name, gpsName.dep && norm(gpsName.dep) !== norm(gpsName.name) ? gpsName.dep : gpsName.prov].filter(Boolean).join(', ') : 'Tu ubicación') : (place.full || place.name);
   html += `<section class="hero ${skyClass(c.weather_code, day)}">
     <div class="hero-place">${place.gps ? '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>' : ''}
       <span>${esc(where)}</span>${place.gps ? '<span class="hero-sub">Ubicación actual</span>' : ''}</div>
@@ -651,7 +653,7 @@ function render(place, f, smnData, smnErr, quakes, qErr, coords, fromCache, rayD
     </li>`).join('')}</ul>`;
     if (near.length) html += `<div class="near"><div class="near-h">En zonas vecinas</div><ul class="list">${near.map(x => `<li>
       <div class="row"><b>${esc(x.event)}</b>${badge(x)}</div>
-      <div class="muted small">${x.km < 1 ? 'A menos de 1 km' : 'A ' + Math.round(x.km) + ' km'}${x.area ? ', ' + esc(x.area.slice(0, 60)) : zoneTag(x, place.gps ? (gpsName.name || '').replace(/^(Departamento|Partido)( de)? /i, '') : place.name)}</div>
+      <div class="muted small">${x.km < 1 ? 'A menos de 1 km' : 'A ' + Math.round(x.km) + ' km'}${x.area ? ', ' + esc(x.area.slice(0, 60)) : zoneTag(x, place.gps ? gpsName.dep || gpsName.name : place.name)}</div>
       <div class="muted small">${vig(x)}</div></li>`).join('')}</ul></div>`;
     html += `<p class="muted small">${acp.length || acpNear.length ? '' : acpStale ? 'Avisos a muy corto plazo: no disponibles ahora. ' : 'Sin avisos a muy corto plazo en tu zona. '}Actualizado ${fmtAgo(Date.parse(smnData.updated))} ·
       <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar</a></p>`;
@@ -772,6 +774,7 @@ applyTheme(false);
 
 /* ---------- Novedades (historial de versiones para el usuario) ---------- */
 const NEWS = [
+  ['1.17.4', '12/12/2026', ['Tu ubicación por GPS muestra el nombre más preciso (localidad o barrio, ej. “Chacras de Coria”) y el departamento al lado.']],
   ['1.17.2', '08/12/2026', ['Si hay un aviso a muy corto plazo del SMN a pocos km, o que nombra tu departamento, la app lo muestra con la distancia.', 'Cuando la tormenta está llegando o encima, el titular lo dice.']],
   ['1.17.1', '08/12/2026', ['Con un aviso a muy corto plazo del SMN, el riesgo de granizo, tormenta y viento sube en consecuencia y el aviso figura también en “Alertas oficiales”.']],
   ['1.17', '08/12/2026', ['Nuevo: rumbo de la tormenta. La tarjeta de rayos indica si la tormenta se mueve hacia tu zona, pasa cerca o se aleja, y al abrirla una flecha marca hacia dónde va. Es orientativo.']],

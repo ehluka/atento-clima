@@ -2,6 +2,9 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.17.4 — 12/12/2026
+- Nombre del GPS: se usa la localidad (`locality`, ej. Chacras de Coria, Perdriel, Villa Nueva) y aparte el departamento (`dep`, admin level 5) para el título ("Chacras de Coria, Luján de Cuyo") y para cruzar los avisos del SMN. Antes se mostraba el departamento y confundía con un lugar guardado del mismo nombre. La caché vieja sin `dep` se vuelve a pedir.
+
 ## v1.17.3 — 10/12/2026
 - Proceso de datos: cada tanda arranca con la última copia buena de alerts.json (antes la primera descarga de cada tanda no tenía respaldo) y el índice del SMN se reintenta también ante 503/errores de red. Control de 24 h (08–09/12): el proceso se relanzó solo 3 veces sin huecos.
 
