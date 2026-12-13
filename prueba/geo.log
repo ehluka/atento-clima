@@ -1,0 +1,27 @@
+Luján ciudad: city='Departamento Luján de Cuyo' locality='Luján de Cuyo'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Luján de Cuyo'), (6, 'Luján de Cuyo')]
+  inf=[('código postal', '5507'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+Chacras de Coria: city='Departamento Luján de Cuyo' locality='Chacras de Coria'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Luján de Cuyo'), (6, 'Chacras de Coria')]
+  inf=[('código postal', '5505'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+Perdriel: city='Departamento Luján de Cuyo' locality='Perdriel'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Luján de Cuyo'), (6, 'Perdriel')]
+  inf=[('código postal', '5509'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+Carrodilla: city='Departamento Luján de Cuyo' locality='Carrodilla'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Luján de Cuyo'), (6, 'Carrodilla')]
+  inf=[('código postal', '5507'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+Potrerillos: city='Departamento Luján de Cuyo' locality='Potrerillos'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Luján de Cuyo'), (6, 'Potrerillos')]
+  inf=[('código postal', '5549'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+Guaymallén: city='Departamento Guaymallén' locality='Belgrano'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Guaymallén'), (6, 'Belgrano')]
+  inf=[('código postal', '5521'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
+San Luis: city='Departamento Juan Martín de Pueyrredón' locality='San Luis'
+  adm=[(2, 'Argentina'), (4, 'San Luis'), (5, 'Departamento Juan Martín de Pueyrredón'), (7, 'Municipio de San Luis'), (8, 'San Luis')]
+  inf=[('código postal', '5700'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('huso horario', 'America/Argentina/San_Luis')]
+Juana Koslay: city='Departamento Juan Martín de Pueyrredón' locality='Juana Koslay'
+  adm=[(2, 'Argentina'), (4, 'San Luis'), (5, 'Departamento Juan Martín de Pueyrredón'), (7, 'Municipio de Juana Koslay'), (8, 'Juana Koslay')]
+  inf=[('código postal', '5600'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('huso horario', 'America/Argentina/San_Luis')]
+Villa Nueva: city='Departamento Guaymallén' locality='Villa Nueva'
+  adm=[(2, 'Argentina'), (4, 'Mendoza'), (5, 'Departamento Guaymallén'), (6, 'Villa Nueva')]
+  inf=[('código postal', '5521'), ('subcontinente de América, principalmente en el cuadrante suroccidental de la Tierra', 'América del Sur'), ('región geográfica que corresponde al área más austral de América del Sur', 'Cono Sur'), ('cordillera en Sudamérica occidental', 'Cordillera de Los Andes'), ('huso horario', 'America/Argentina/Mendoza')]
