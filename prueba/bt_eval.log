@@ -6,4 +6,5 @@ clases: nada 91573, mueve 4184, aleja 27998, pasa 5798, acerca 11742, encima 356
 "Encima": 3567 · había rayos a ≤10 km 89%
 "Pasaría de costado": 5798 · igual llegó a ≤10 km 18%
 "Se aleja": 27998 · igual llegó en ≤45 min 20%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 44%, lejos 13%, pasa 22%, mueve 10%, quieta 10%, aleja 12%, nada 5% · base (con tormenta a ≤60 km) 20%
 Tormentas que llegaron en 5–45 min (sin estar encima): 11098 · qué dijo la app: aleja 21%, acerca 29%, pasa 10%, nada 33%, mueve 3%, quieta 2%, lejos 1%, encima 1%
