@@ -5,7 +5,7 @@ const chunk = src.slice(src.indexOf('const raySub'), src.indexOf('function polar
 let NOW = 0; class FDate extends Date { static now() { return NOW; } }
 const ctx = { Date: FDate, Math, console }; vm.createContext(ctx);
 vm.runInContext(chunk + '\nthis.rayosNear = rayosNear; this.raySub = raySub; this.TRK = TRK;', ctx);
-const AGE = 3, GRID = 0.15, HIT_KM = 10;
+const AGE = 3, GRID = +(process.env.GRID || 0.15), STEP = +(process.env.STEP || 5), HIT_KM = 10;
 const kmd = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * 111.2, (lo1 - lo2) * 111.2 * Math.cos(la1 * Math.PI / 180));
 function run(name, opts) {
   Object.assign(ctx.TRK, opts);
@@ -25,7 +25,7 @@ function run(name, opts) {
   const cnt = (lat, lon, a, b) => { let s = 0; for (let m = a; m < b; m++) s += cntM(lat, lon, m); return s; };
   const arrival = (lat, lon, from, H) => { let w = cnt(lat, lon, from, from + 5); for (let m = from; m <= from + H; m++) { if (w >= 3) return m - from; w += cntM(lat, lon, m + 5) - cntM(lat, lon, m); } return null; };
   const R = [];
-  for (let t0 = E.m0 + 40; t0 + AGE + 75 <= E.m1; t0 += 5) {
+  for (let t0 = E.m0 + 40; t0 + AGE + 75 <= E.m1; t0 += STEP) {
     const f = []; for (let m = t0 - 39; m <= t0; m++) for (const [la, lo, n] of byM.get(m) || []) f.push([Math.round(la * 100), Math.round(lo * 100), t0 - m, n]);
     if (f.length < 20) continue;
     const d = { t0, f }; NOW = (t0 + AGE) * 60e3;
@@ -56,6 +56,8 @@ function report(R, label) {
   console.log(`"Encima": ${enc.length} · había rayos a ≤10 km ${pct(enc.filter(r => r.over).length, enc.length)}`);
   console.log(`"Pasaría de costado": ${pasa.length} · igual llegó a ≤10 km ${pct(pasa.filter(r => r.arr != null && r.arr <= (r.ts || 30) + 15).length, pasa.length)}`);
   console.log(`"Se aleja": ${aleja.length} · igual llegó en ≤45 min ${pct(aleja.filter(r => r.arr != null && r.arr <= 45).length, aleja.length)}`);
+  const a45 = rs => pct(rs.filter(r => r.arr != null && r.arr <= 45).length, rs.length);
+  console.log(`Llegó en ≤45 min, por clase (sin estar encima): ${['acerca', 'lejos', 'pasa', 'mueve', 'quieta', 'aleja', 'nada'].map(k => k + ' ' + a45(R.filter(r => r.k === k && !r.over))).join(', ')} · base (con tormenta a ≤60 km) ${a45(R.filter(r => r.k !== 'nada' && !r.over))}`);
   console.log(`Tormentas que llegaron en 5–45 min (sin estar encima): ${ev.length} · qué dijo la app: ${Object.entries(c).map(([k, v]) => k + ' ' + pct(v, ev.length)).join(', ')}`);
 }
 const names = fs.readdirSync('prueba/bt').filter(f => f.endsWith('.json.gz')).map(f => f.replace('.json.gz', ''));
