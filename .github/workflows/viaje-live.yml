@@ -1,0 +1,21 @@
+name: Probar Viaje publicado
+on:
+  push:
+    branches: [prueba-rayos]
+    paths: ['prueba/viaje_live.py', '.github/workflows/viaje-live.yml']
+permissions:
+  contents: write
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /dev/null
+      - run: python3 prueba/viaje_live.py 2>&1 | tee prueba/viaje_live.log
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba/viaje_live.log prueba/live_*.png && git commit -m "Viaje live [skip ci]" || true
+          git pull --rebase -q || true; git push || true
