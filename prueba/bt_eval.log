@@ -8,3 +8,53 @@ clases: nada 91573, mueve 4184, aleja 27998, pasa 5798, acerca 11742, encima 356
 "Se aleja": 27998 · igual llegó en ≤45 min 20%
 Llegó en ≤45 min, por clase (sin estar encima): acerca 44%, lejos 13%, pasa 22%, mueve 10%, quieta 10%, aleja 12%, nada 5% · base (con tormenta a ≤60 km) 20%
 Tormentas que llegaron en 5–45 min (sin estar encima): 11098 · qué dijo la app: aleja 21%, acerca 29%, pasa 10%, nada 33%, mueve 3%, quieta 2%, lejos 1%, encima 1%
+
+== cuyo_16nov · 134050 casos
+clases: nada 79761, mueve 3760, pasa 5503, lejos 634, aleja 27877, acerca 11125, encima 3828, quieta 1562
+"Se acerca, llegaría en N min": 4806 · aciertos 41% · error mediano 0 min (p25 -6.589956975436777, p75 6.231162893261958) · |err|≤10: 29%
+"Llegando": 6319 · llegó en ≤15 min 60%
+"Encima": 3828 · había rayos a ≤10 km 91%
+"Pasaría de costado": 5503 · igual llegó a ≤10 km 21%
+"Se aleja": 27877 · igual llegó en ≤45 min 21%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 53%, lejos 23%, pasa 25%, mueve 13%, quieta 10%, aleja 10%, nada 5% · base (con tormenta a ≤60 km) 22%
+Tormentas que llegaron en 5–45 min (sin estar encima): 10952 · qué dijo la app: aleja 17%, nada 34%, acerca 30%, lejos 1%, pasa 12%, mueve 4%, quieta 1%, encima 1%
+
+== mza_15nov · 26829 casos
+clases: nada 19245, aleja 4507, pasa 892, acerca 1117, encima 227, lejos 79, mueve 653, quieta 109
+"Se acerca, llegaría en N min": 600 · aciertos 32% · error mediano -1 min (p25 -7.528464367944872, p75 6.015312086444346) · |err|≤10: 22%
+"Llegando": 517 · llegó en ≤15 min 57%
+"Encima": 227 · había rayos a ≤10 km 93%
+"Pasaría de costado": 892 · igual llegó a ≤10 km 11%
+"Se aleja": 4507 · igual llegó en ≤45 min 8%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 42%, lejos 23%, pasa 13%, mueve 5%, quieta 13%, aleja 4%, nada 2% · base (con tormenta a ≤60 km) 11%
+Tormentas que llegaron en 5–45 min (sin estar encima): 901 · qué dijo la app: nada 38%, acerca 29%, pasa 12%, lejos 2%, aleja 15%, mueve 4%, encima 0%, quieta 1%
+
+== sl_08dic · 3997 casos
+clases: nada 3373, lejos 36, mueve 101, acerca 73, pasa 30, encima 10, aleja 301, quieta 73
+"Se acerca, llegaría en N min": 46 · aciertos 35% · error mediano 1 min (p25 -3.5277415370801464, p75 3.862626053004284) · |err|≤10: 28%
+"Llegando": 27 · llegó en ≤15 min 56%
+"Encima": 10 · había rayos a ≤10 km 100%
+"Pasaría de costado": 30 · igual llegó a ≤10 km 7%
+"Se aleja": 301 · igual llegó en ≤45 min 11%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 39%, lejos 8%, pasa 3%, mueve 2%, quieta 4%, aleja 5%, nada 2% · base (con tormenta a ≤60 km) 8%
+Tormentas que llegaron en 5–45 min (sin estar encima): 83 · qué dijo la app: nada 49%, lejos 4%, acerca 25%, aleja 17%, quieta 2%, pasa 1%, mueve 1%
+
+== sl_19nov · 19048 casos
+clases: nada 14634, aleja 2780, pasa 507, acerca 652, encima 140, mueve 264, quieta 44, lejos 27
+"Se acerca, llegaría en N min": 347 · aciertos 43% · error mediano 1 min (p25 -4.382901231609445, p75 5.281651308900721) · |err|≤10: 35%
+"Llegando": 305 · llegó en ≤15 min 59%
+"Encima": 140 · había rayos a ≤10 km 86%
+"Pasaría de costado": 507 · igual llegó a ≤10 km 10%
+"Se aleja": 2780 · igual llegó en ≤45 min 9%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 50%, lejos 26%, pasa 11%, mueve 6%, quieta 0%, aleja 6%, nada 4% · base (con tormenta a ≤60 km) 13%
+Tormentas que llegaron en 5–45 min (sin estar encima): 942 · qué dijo la app: nada 59%, aleja 12%, acerca 21%, pasa 6%, lejos 1%, encima 0%, mueve 1%
+
+== TOTAL {} · 332341 casos
+clases: nada 208586, mueve 8962, aleja 63463, pasa 12730, acerca 24709, encima 7772, lejos 1661, quieta 4458
+"Se acerca, llegaría en N min": 11035 · aciertos 35% · error mediano 0 min (p25 -6.590923237210426, p75 6.55096431483173) · |err|≤10: 24%
+"Llegando": 13674 · llegó en ≤15 min 54%
+"Encima": 7772 · había rayos a ≤10 km 90%
+"Pasaría de costado": 12730 · igual llegó a ≤10 km 18%
+"Se aleja": 63463 · igual llegó en ≤45 min 19%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 48%, lejos 17%, pasa 22%, mueve 11%, quieta 10%, aleja 10%, nada 5% · base (con tormenta a ≤60 km) 20%
+Tormentas que llegaron en 5–45 min (sin estar encima): 23976 · qué dijo la app: aleja 18%, acerca 29%, pasa 11%, nada 35%, mueve 4%, quieta 1%, lejos 1%, encima 1%

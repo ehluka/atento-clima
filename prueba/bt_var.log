@@ -1,0 +1,10 @@
+
+== TOTAL {"minCs":2} · 332341 casos
+clases: nada 188788, mueve 13162, aleja 71651, pasa 15102, acerca 27674, encima 8200, lejos 2296, quieta 5468
+"Se acerca, llegaría en N min": 13113 · aciertos 33% · error mediano 0 min (p25 -6.77082590214512, p75 6.8061543447559245) · |err|≤10: 23%
+"Llegando": 14561 · llegó en ≤15 min 53%
+"Encima": 8200 · había rayos a ≤10 km 90%
+"Pasaría de costado": 15102 · igual llegó a ≤10 km 18%
+"Se aleja": 71651 · igual llegó en ≤45 min 19%
+Llegó en ≤45 min, por clase (sin estar encima): acerca 47%, lejos 17%, pasa 22%, mueve 11%, quieta 9%, aleja 10%, nada 4% · base (con tormenta a ≤60 km) 19%
+Tormentas que llegaron en 5–45 min (sin estar encima): 23976 · qué dijo la app: aleja 21%, acerca 32%, pasa 13%, nada 24%, mueve 6%, quieta 2%, lejos 2%, encima 1%
