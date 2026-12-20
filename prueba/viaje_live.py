@@ -30,3 +30,4 @@ with sync_playwright() as p:
         pg.screenshot(path=f'prueba/live_{name}.png', full_page=True)
         b.close()
 # rerun
+# rerun2
