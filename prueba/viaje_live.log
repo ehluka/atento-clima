@@ -1,14 +1,10 @@
-== webkit-iphone: pestañas: 1 | viaje.js: undefined
-  tab: None | form: 0
-  ERROR Page.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator("#tFrom")
-
-  logs: ['error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'FAIL https://ehluka.github.io/atento-clima/viaje.js Load request cancelled']
-== chromium: pestañas: 1 | viaje.js: undefined
-  tab: None | form: 0
-  ERROR Page.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator("#tFrom")
-
-  logs: ['error: Failed to load resource: the server responded with a status of 404 ()', 'FAIL https://ehluka.github.io/atento-clima/viaje.js net::ERR_ABORTED']
+== webkit-iphone: pestañas: 1 | viaje.js: function
+  tab: viaje | form: 1
+  lista al tocar: 📍 Mi ubicación
+  resultado: Chacras de Coria → San Luis | 263 km · 2 h 59 min · salida hoy 14:00 h · llegada 16:58 h | Riesgo bajo de tormenta cerca de Las Catitas a las 15:03 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 14:00 | Bajo | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h. |  | En 
+  logs: []
+== chromium: pestañas: 1 | viaje.js: function
+  tab: viaje | form: 1
+  lista al tocar: 📍 Mi ubicación
+  resultado: Chacras de Coria → San Luis | 263 km · 2 h 59 min · salida hoy 14:00 h · llegada 16:58 h | Riesgo bajo de tormenta cerca de Las Catitas a las 15:03 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 14:00 | Bajo | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h. |  | En 
+  logs: []
