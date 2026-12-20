@@ -1,0 +1,84 @@
+== webkit · mza_sanrafael (3.3 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== webkit · mza_bsas (3.4 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== webkit · mza_lujan (3.1 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Luján de Cuyo · Departamento de Luján, Provincia de Mendoza
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · mza_sanrafael (3.2 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  FALLÓ EL CASO mza_sanrafael Page.evaluate: TypeError: Cannot destructure property 'pts' of 'tripData' as it is null.
+    at evalTrip (http://localhost:8765/viaje.js:142:11)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:
+== chromium · mza_bsas (3.5 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  FALLÓ EL CASO mza_bsas Page.evaluate: TypeError: Cannot destructure property 'pts' of 'tripData' as it is null.
+    at evalTrip (http://localhost:8765/viaje.js:142:11)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:
+== chromium · mza_lujan (3.0 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Luján de Cuyo · Departamento de Luján, Provincia de Mendoza
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · igual (2.5 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: None
+  salida: El origen y el destino son el mismo lugar.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · 5dias (3.2 s)
+  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · pasado (3.3 s)
+  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  FALLÓ EL CASO sin_elegir Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("#tGo")
+    - locator resolved to <button id="tGo" class="btn">Ver el clima en la ruta</button>
+  - attempting click action
+    
+== chromium · chile (3.4 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Ciudad de Santiago del Estero · Departamento de Capital, Provincia de Santiago del Estero 
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · fecha_vacia (2.5 s)
+  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: None
+  salida: Elegí el día y la hora de salida.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+== chromium · 6dias (3.4 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
+  info: None
+  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
+  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
