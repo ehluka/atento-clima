@@ -4,7 +4,7 @@
 Call log:
   - waiting for locator("#tFrom")
 
-  logs: ['error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'FAIL https://ehluka.github.io/atento-clima/viaje.js Load request cancelled', 'error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'FAIL https://ehluka.github.io/atento-clima/viaje.js Load request cancelled']
+  logs: ['error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'FAIL https://ehluka.github.io/atento-clima/viaje.js Load request cancelled']
 == chromium: pestañas: 1 | viaje.js: undefined
   tab: None | form: 0
   ERROR Page.click: Timeout 30000ms exceeded.
