@@ -2,7 +2,7 @@ name: Backtest rumbo de tormenta
 on:
   push:
     branches: [prueba-rayos]
-    paths: ['prueba/bt_*.py', 'prueba/bt_*.js', 'prueba/site/app.js', '.github/workflows/backtest.yml']
+    paths: ['prueba/bt_*.py', 'prueba/bt_*.js', '.github/workflows/backtest.yml']
 permissions:
   contents: write
 jobs:

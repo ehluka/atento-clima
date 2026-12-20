@@ -17,8 +17,9 @@ with sync_playwright() as p:
             pg = ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
             pg.goto('http://localhost:8765/'); pg.wait_for_selector('#tFrom')
-            pg.fill('#tFrom', a); pg.click(f'#tFromR button:has-text("{ah}")', timeout=20000)
-            pg.fill('#tTo', z); pg.click(f'#tToR button:has-text("{zh}")', timeout=20000)
+            for inp, res, name in (('#tFrom', '#tFromR', a), ('#tTo', '#tToR', z)):
+                pg.fill(inp, name); pg.wait_for_selector(f'{res} button:has(small)', timeout=20000)
+                print(' ', name, '→', pg.inner_text(res).replace('\n', ' / ')[:200]); pg.locator(f'{res} button:has(small)').first.click()
             pg.evaluate("document.querySelector('#tDep').value = localInput(Math.ceil(Date.now() / 36e5) * 36e5 + 2 * 36e5)")
             pg.click('#tGo')
             try: pg.wait_for_selector('.tline', timeout=40000)
