@@ -29,3 +29,4 @@ with sync_playwright() as p:
         print('  logs:', [l for l in logs if 'goatcounter' not in l][:15])
         pg.screenshot(path=f'prueba/live_{name}.png', full_page=True)
         b.close()
+# rerun
