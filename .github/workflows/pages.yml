@@ -50,5 +50,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # A veces GitHub no encuentra el artefacto recién subido (error transitorio): se espera y se reintenta una vez
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
