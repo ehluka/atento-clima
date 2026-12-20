@@ -1,84 +1,80 @@
-== webkit · mza_sanrafael (3.3 s)
+== webkit · mza_sanrafael (3.6 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== webkit · mza_bsas (3.4 s)
+  info: {'pts': 13, 'km': 235, 'min': 176, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → San Rafael | 235 km · 2 h 56 min · salida hoy 17:00 h · llegada 19:54 h | Riesgo bajo de tormenta cerca de Pareditas a las 18:44 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Sin riesgo | 20:00 | Sin riesgo |  | Si salís 2 h después (19:00 h), el riesgo en la ruta baja de bajo a sin riesg
+  errores: []
+== webkit · mza_bsas (3.1 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== webkit · mza_lujan (3.1 s)
+  info: {'pts': 27, 'km': 1051, 'min': 749, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → Buenos Aires | 1051 km · 12 h 29 min · salida hoy 16:00 h · llegada 04:28 h | Riesgo bajo de granizo cerca de La Paz Norte a las 17:46 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Moderado | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h. |  | En el c
+  errores: []
+== webkit · mza_lujan (2.9 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Luján de Cuyo · Departamento de Luján, Provincia de Mendoza
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== chromium · mza_sanrafael (3.2 s)
+  info: {'pts': 3, 'km': 21, 'min': 19, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': None}
+  salida: Mendoza → Luján de Cuyo | 21 km · 19 min · salida hoy 16:00 h · llegada 16:18 h | Sin riesgos a la vista en la ruta |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Sin riesgo | 16:00 | Sin riesgo | 17:00 | Sin riesgo | 18:00 | Sin riesgo | 19:00 | Sin riesgo | En el camino | 16:00 | Mendoza · km 0 |  Nublado · 26° | 16:13 | Mayor Drummond · km 15 |  Nublado ·
+  errores: []
+== chromium · mza_sanrafael (3.0 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-  FALLÓ EL CASO mza_sanrafael Page.evaluate: TypeError: Cannot destructure property 'pts' of 'tripData' as it is null.
-    at evalTrip (http://localhost:8765/viaje.js:142:11)
-    at eval (eval at evaluate (:377:30), <anonymous>:1:
-== chromium · mza_bsas (3.5 s)
+  info: {'pts': 13, 'km': 235, 'min': 176, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → San Rafael | 235 km · 2 h 56 min · salida hoy 17:00 h · llegada 19:54 h | Riesgo bajo de tormenta cerca de Pareditas a las 18:44 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Sin riesgo | 20:00 | Sin riesgo |  | Si salís 2 h después (19:00 h), el riesgo en la ruta baja de bajo a sin riesg
+  errores: []
+  verificación punto medio: app wc=51 temp=20.8 pp=53 | directo 20/12 19:00 wc=51 temp=20.8 pp=53
+== chromium · mza_bsas (3.1 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-  FALLÓ EL CASO mza_bsas Page.evaluate: TypeError: Cannot destructure property 'pts' of 'tripData' as it is null.
-    at evalTrip (http://localhost:8765/viaje.js:142:11)
-    at eval (eval at evaluate (:377:30), <anonymous>:1:
-== chromium · mza_lujan (3.0 s)
+  info: {'pts': 27, 'km': 1051, 'min': 749, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → Buenos Aires | 1051 km · 12 h 29 min · salida hoy 16:00 h · llegada 04:28 h | Riesgo bajo de granizo cerca de La Paz Norte a las 17:46 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Moderado | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h. |  | En el c
+  errores: []
+  verificación punto medio: app wc=55 temp=23.7 pp=29 | directo 20/12 22:00 wc=55 temp=23.7 pp=29
+== chromium · mza_lujan (2.9 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Luján de Cuyo · Departamento de Luján, Provincia de Mendoza
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  info: {'pts': 3, 'km': 21, 'min': 19, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': None}
+  salida: Mendoza → Luján de Cuyo | 21 km · 19 min · salida hoy 16:00 h · llegada 16:18 h | Sin riesgos a la vista en la ruta |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Sin riesgo | 16:00 | Sin riesgo | 17:00 | Sin riesgo | 18:00 | Sin riesgo | 19:00 | Sin riesgo | En el camino | 16:00 | Mendoza · km 0 |  Nublado · 26° | 16:13 | Mayor Drummond · km 15 |  Nublado ·
+  errores: []
 == chromium · igual (2.5 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   info: None
   salida: El origen y el destino son el mismo lugar.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== chromium · 5dias (3.2 s)
+  errores: []
+== chromium · 5dias (3.0 s)
+  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: {'pts': 13, 'km': 260, 'min': 177, 'offs': 0, 'first': {'i': 0, 'lat': -33.291372, 'lon': -66.324672, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 168}}
+  salida: San Luis → Mendoza | 260 km · 2 h 57 min · salida sáb 26 11:00 h · llegada 13:56 h | Riesgo bajo de ráfagas fuertes cerca de San Luis a las 11:00 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 08:00 | Bajo | 09:00 | Bajo | 10:00 | Bajo | 11:00 | Bajo | 12:00 | Bajo | 13:00 | Bajo | 14:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento d
+  errores: []
+== chromium · pasado (3.0 s)
+  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
+  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
+  info: {'pts': 13, 'km': 260, 'min': 177, 'offs': 0, 'first': {'i': 0, 'lat': -33.291372, 'lon': -66.324672, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: San Luis → Mendoza | 260 km · 2 h 57 min · salida hoy 14:00 h · llegada 16:56 h | Riesgo bajo de granizo cerca de Desaguadero a las 14:46 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Bajo | 16:00 | Moderado | 17:00 | Bajo |  | Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h. |  | En el camino | 14:00 | San Luis · km 0 |  Ll
+  errores: []
+== chromium · sin_elegir (2.5 s)
   desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
   hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== chromium · pasado (3.3 s)
-  desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
-  hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-  FALLÓ EL CASO sin_elegir Page.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator("#tGo")
-    - locator resolved to <button id="tGo" class="btn">Ver el clima en la ruta</button>
-  - attempting click action
-    
-== chromium · chile (3.4 s)
-  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
-  hasta: Ciudad de Santiago del Estero · Departamento de Capital, Provincia de Santiago del Estero 
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  salida: No encontré el destino: escribí una ciudad y elegila de la lista.
+  errores: []
+== chromium · chile (3.9 s)
+  desde: 📍 Mi ubicación
+  hasta: 📍 Mi ubicación
+  info: {'pts': 23, 'km': 893, 'min': 695, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → Ciudad de Santiago del Estero | 893 km · 11 h 35 min · salida hoy 16:00 h · llegada 03:32 h | Sin riesgos a la vista en la ruta |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 15:00 | Bajo | 16:00 | Sin riesgo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Sin riesgo | En el camino | 16:00 | Mendoza · km 0 |  Nublado · 26° | 16:37 | Jocolí · km 40 |  Nublado · 30°
+  errores: []
 == chromium · fecha_vacia (2.5 s)
   desde: San Luis · Juan Martín de Pueyrredón, Provincia de San Luis
   hasta: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   info: None
   salida: Elegí el día y la hora de salida.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
-== chromium · 6dias (3.4 s)
+  errores: []
+== chromium · 6dias (3.1 s)
   desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Mendoza · departamento de Flo
   hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Buenos Aires, Estado de Pe
-  info: None
-  salida: No se pudo leer el pronóstico. Probá de nuevo en un rato.
-  errores: ['console: A bad HTTP response code (404) was received when fetching the script.', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 404 (File not found)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)']
+  info: {'pts': 27, 'km': 1051, 'min': 749, 'offs': 20, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 168}}
+  salida: Mendoza → Buenos Aires | 1051 km · 12 h 29 min · salida sáb 26 21:00 h · llegada 09:28 h | El pronóstico todavía no llega a la hora de paso del último tramo: esos puntos figuran sin datos. | Sin riesgos a la vista en la ruta |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | En el camino | 21:00 | Mendoza · km 0 |  Despejado · 27° | 21:31 | San Martín · km 40 |  Despeja
+  errores: []
