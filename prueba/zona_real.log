@@ -1,5 +1,5 @@
   zonas: [] None
 [sl_dias] titular: 'Riesgo bajo de granizo hoy 17:00 h'
-  alertas: Alertas oficiales | Servicio Meteorológico Nacional (SMN) |  | Sin alertas vigentes para este lugar. |  | Sin avisos a muy corto plazo en tu zona. Actualizado hace 5 min · smn.gob.ar
+  alertas: Alertas oficiales | Servicio Meteorológico Nacional (SMN) |  | Sin alertas vigentes para este lugar. |  | Sin avisos a muy corto plazo en tu zona. Actualizado hace 2 min · smn.gob.ar
   errores: []
   dias: ['Llovizna intensa. Granizo bajo de 17 a 21 h · tormentas de 15 a 21 h.', 'Tormenta. Granizo bajo desde las 16 h · tormentas desde las 16 h · ráfagas de 59 km/h.', 'Tormenta. Granizo bajo hasta las 18 h · tormentas hasta las 18 h · ráfagas de 49 km/h.', 'Parcialmente nublado. Granizo bajo de 14 a 18 h · tormentas de 4 a 18 h · ráfagas de 49 km/h.', 'Parcialmente nublado. Sin lluvias · ráfagas de 68 km/h.', 'Tormenta. Granizo bajo de 6 a 18 h · tormentas de 5 a 19 h · ráfagas de 56 km/h.', 'Despejado. Sin lluvias · ráfagas de 62 km/h.']
