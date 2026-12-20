@@ -55,31 +55,52 @@ function initViaje() {
       res.querySelectorAll('button').forEach(b => b.onclick = () => pick(opts[b.dataset.i]));
     };
     inp.addEventListener('focus', () => { if (!inp.value.trim()) quick(); });
+    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) res.innerHTML = ''; }, 250));
+    inp.addEventListener('keydown', e => { if (e.key === 'Escape') res.innerHTML = ''; });
+    let seq = 0;
     inp.addEventListener('input', () => {
       sel[k] = null; clearTimeout(tmo);
-      const q = inp.value.trim();
+      const q = inp.value.trim(), my = ++seq;
       if (q.length < 2) { quick(); return; }
       tmo = setTimeout(async () => {
         try {
-          const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=es&format=json&countryCode=AR`);
-          const rs = (j.results || []).map(r => ({ name: r.name, sub: [r.admin2, r.admin1].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude }));
+          const rs = await geoSearch(q);
+          if (my !== seq) return; // llegó tarde: ya se escribió otra cosa
           res.innerHTML = rs.length ? rs.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small> · ${esc(p.sub)}</small></button></li>`).join('') : '<li class="muted">Sin resultados</li>';
           res.querySelectorAll('button').forEach(b => b.onclick = () => pick(rs[b.dataset.i]));
-        } catch { res.innerHTML = '<li class="muted">No se pudo buscar</li>'; }
+        } catch { if (my === seq) res.innerHTML = '<li class="muted">No se pudo buscar</li>'; }
       }, 350);
     });
+    sel['_' + k] = async () => { // si escribió y no eligió de la lista, se toma el primer resultado
+      const q = inp.value.trim();
+      if (q.length < 2) return null;
+      const rs = await geoSearch(q);
+      if (rs[0]) pick(rs[0]);
+      return rs[0] || null;
+    };
   }
   $('#tGo').onclick = async () => {
     try {
-      for (const k of ['from', 'to']) if (!sel[k]) throw new Error(`Elegí ${k === 'from' ? 'el origen' : 'el destino'} de la lista`);
+      for (const k of ['from', 'to']) if (!sel[k] && !(await sel['_' + k]())) throw new Error(`No encontré ${k === 'from' ? 'el origen' : 'el destino'}: escribí una ciudad y elegila de la lista.`);
+      const depMs = new Date($('#tDep').value).getTime();
+      if (!isFinite(depMs)) throw new Error('Elegí el día y la hora de salida.');
       const pt = async p => p.gps ? { name: (gpsName.name || 'Mi ubicación'), ...(gpsCoords || await getGPS()) } : p;
       const from = await pt(sel.from), to = await pt(sel.to);
-      trip = { from: { name: from.name, lat: from.lat, lon: from.lon }, to: { name: to.name, lat: to.lat, lon: to.lon }, dep: new Date($('#tDep').value).getTime() };
+      if (distKm(from.lat, from.lon, to.lat, to.lon) < 3) throw new Error('El origen y el destino son el mismo lugar.');
+      trip = { from: { name: from.name, lat: from.lat, lon: from.lon }, to: { name: to.name, lat: to.lat, lon: to.lon }, dep: depMs };
       ls.set(LS_TRIP, trip);
       await runTrip();
     } catch (e) { $('#tOut').innerHTML = `<section class="card"><p>${esc(e.message || e)}</p></section>`; }
   };
   if (trip?.from && trip?.to) { trip.dep = dep; runTrip(); }
+}
+
+// Ciudades de Argentina y países vecinos (para viajes a Chile, Uruguay, etc.); primero las de Argentina
+const NEAR_CC = ['AR', 'CL', 'UY', 'PY', 'BO', 'BR'];
+async function geoSearch(q) {
+  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=20&language=es&format=json`);
+  return (j.results || []).filter(r => NEAR_CC.includes(r.country_code)).sort((a, b) => (a.country_code !== 'AR') - (b.country_code !== 'AR')).slice(0, 8)
+    .map(r => ({ name: r.name, sub: [r.admin2, r.admin1, r.country_code !== 'AR' ? r.country : ''].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude }));
 }
 
 /* ---------- Ruta y pronóstico ---------- */
@@ -122,7 +143,8 @@ function evalTrip(dep) {
   return pts.map((p, k) => {
     const eta = dep + p.s * 1e3, H = fc[k].hourly, i = Math.max(0, Math.min(H.time.length - 1, Math.round((eta / 1e3 - H.time[0]) / 3600)));
     const x = { wc: H.weather_code[i], temp: H.temperature_2m[i], pp: H.precipitation_probability[i], mm: H.precipitation[i], gust: H.wind_gusts_10m[i], cape: H.cape?.[i], li: H.lifted_index?.[i], fl: H.freezing_level_height?.[i], day: H.is_day?.[i] ?? 1 };
-    const out = { ...p, eta, x, hail: hailLevel(x), storm: stormLevel(x), wind: windLevel(x.gust ?? 0), alerts: [], ray: null, off: eta / 1e3 > H.time[H.time.length - 1] + 3600 };
+    const off = eta / 1e3 > H.time[H.time.length - 1] + 3600;
+    const out = { ...p, eta, x, hail: off ? 0 : hailLevel(x), storm: off ? 0 : stormLevel(x), wind: off ? 0 : windLevel(x.gust ?? 0), alerts: [], ray: null, off };
     // Alertas del SMN vigentes en ese punto a esa hora
     for (const a of smn?.alerts || []) {
       if (!a.polygons?.length || isAdv(a)) continue;
@@ -164,8 +186,9 @@ const tnSpan = (p, fb) => { const n = ls.get(LS_TN, {})[tnKey(p)]; return `<span
 /* ---------- Pantalla ---------- */
 function riskLine(e) {
   const out = [];
-  if (e.hail) out.push(`granizo ${LVL[e.hail].toLowerCase()}`);
-  if (e.storm) out.push(`tormenta ${LVL[e.storm].toLowerCase()}`);
+  if (e.off) return out;
+  if (e.hail) out.push(`granizo: ${LVL[e.hail].toLowerCase()}`);
+  if (e.storm) out.push(`tormenta: ${LVL[e.storm].toLowerCase()}`);
   if (e.x.pp >= 30 && !e.storm) out.push(`lluvia ${e.x.pp}%`);
   if ((e.x.gust ?? 0) >= 40) out.push(`ráfagas ${Math.round(e.x.gust)} km/h`);
   return out;
@@ -195,6 +218,7 @@ function renderTrip(dep = trip.dep) {
   <section class="card trip-sum lvl-${worst.lvl}">
     <div class="ts-route"><b>${esc(trip.from.name)}</b> → <b>${esc(trip.to.name)}</b></div>
     <div class="muted small">${Math.round(route.distance / 1000)} km · ${durTxt} · salida ${whenTxt(dep)} · llegada ${hhmm(last.eta)} h</div>
+    ${ev.some(e => e.off) ? `<div class="small t-2" style="margin-top:6px"><b>El pronóstico todavía no llega a la hora de paso del último tramo: esos puntos figuran sin datos.</b></div>` : ''}
     <div class="ts-head"><span class="dot2" style="background:var(${LVC[worst.lvl]})"></span><span>${head}</span></div>
   </section>
   <section class="card"><div id="tMap" class="tmap"></div>
@@ -206,9 +230,9 @@ function renderTrip(dep = trip.dep) {
   <section class="card"><h3>En el camino</h3>
     <ol class="tline">${ev.map((e, k) => {
       const rl = riskLine(e), al = e.alerts.map(a => `<span class="badge ${a.kind === 'acp' ? 'b-3' : 'b-' + (a.level || 1)}">${a.kind === 'acp' ? 'Aviso a muy corto plazo' : 'Alerta ' + (SMN_LVL[a.level] || '').toLowerCase()} · ${esc(capS(norm(a.event || '')))}</span>`).join(' ');
-      return `<li class="tp"><span class="tt">${hhmm(e.eta)}</span><span class="td" style="background:var(${LVC[e.lvl]})"></span>
+      return `<li class="tp"><span class="tt">${hhmm(e.eta)}</span><span class="td" style="background:${e.off ? '#9ca3af' : `var(${LVC[e.lvl]})`}"></span>
         <div class="tb"><div><b>${tnSpan(e, fb(e, k))}</b> <span class="muted small">· km ${Math.round(e.km)}</span></div>
-        <div class="small">${wxIcon(e.x.wc, e.x.day, 18)} ${WMO[e.x.wc] || ''} · ${Math.round(e.x.temp)}°${rl.length ? ` · <b class="${Math.max(e.hail, e.storm, e.wind) ? 't-' + Math.max(e.hail, e.storm, e.wind) : ''}">${rl.join(' · ')}</b>` : ''}</div>
+        ${e.off ? '<div class="small muted">Sin pronóstico para esa hora todavía</div>' : ''}<div class="small" ${e.off ? 'hidden' : ''}>${wxIcon(e.x.wc, e.x.day, 18)} ${WMO[e.x.wc] || ''} · ${Math.round(e.x.temp)}°${rl.length ? ` · <b class="${Math.max(e.hail, e.storm, e.wind) ? 't-' + Math.max(e.hail, e.storm, e.wind) : ''}">${rl.join(' · ')}</b>` : ''}</div>
         ${al ? `<div class="tal">${al}</div>` : ''}${e.ray ? `<div class="small t-3"><b>⚡ Rayos ahora ${distTxt(e.ray.near)}</b></div>` : ''}</div></li>`;
     }).join('')}</ol>
     <p class="muted small">Pronóstico de Open-Meteo para la hora en que pasarías por cada punto, con las alertas del SMN y los rayos del satélite. Ruta: OSRM. Es orientativo: las tormentas de la tarde pueden adelantarse o moverse.</p>
@@ -236,9 +260,9 @@ async function drawMap(ev, C) {
   L.polyline(ll, { color: '#000', weight: 9, opacity: .25 }).addTo(tripMap);
   for (let k = 0; k < ev.length - 1; k++) {
     const seg = ll.slice(ev[k].i, ev[k + 1].i + 1);
-    L.polyline(seg, { color: col(Math.max(ev[k].lvl, ev[k + 1].lvl)), weight: 6, opacity: .95 }).addTo(tripMap);
+    L.polyline(seg, { color: ev[k].off || ev[k + 1].off ? '#9ca3af' : col(Math.max(ev[k].lvl, ev[k + 1].lvl)), weight: 6, opacity: .95 }).addTo(tripMap);
   }
-  ev.forEach((e, k) => L.circleMarker([e.lat, e.lon], { radius: k === 0 || k === ev.length - 1 ? 7 : 5, color: '#fff', weight: 2, fillColor: col(e.lvl), fillOpacity: 1 })
+  ev.forEach((e, k) => L.circleMarker([e.lat, e.lon], { radius: k === 0 || k === ev.length - 1 ? 7 : 5, color: '#fff', weight: 2, fillColor: e.off ? '#9ca3af' : col(e.lvl), fillOpacity: 1 })
     .bindTooltip(`${hhmm(e.eta)} · ${WMO[e.x.wc] || ''}${riskLine(e).length ? ' · ' + riskLine(e).join(', ') : ''}`).addTo(tripMap));
   tripMap.fitBounds(L.latLngBounds(ll), { padding: [18, 18] });
 }
