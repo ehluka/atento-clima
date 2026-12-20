@@ -6,7 +6,7 @@ for f in ('alerts.json', 'rayos.json'):
     try: open('prueba/site/data/' + f, 'wb').write(urllib.request.urlopen('https://ehluka.github.io/atento-clima/data/%s?t=%d' % (f, time.time())).read())
     except Exception as e: print('sin', f, e)
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8765', '-d', 'prueba/site'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-TRIPS = [('San Luis', 'Juan', 'Mendoza', 'Capital', 'sl_mza'), ('Mendoza', 'Capital', 'San Rafael', 'San Rafael', 'mza_sr')]
+TRIPS = [('San Luis', 'Juan', 'Mendoza', 'Capital', 'sl_mza')]
 with sync_playwright() as p:
     b = p.chromium.launch()
     for a, ah, z, zh, tag in TRIPS:

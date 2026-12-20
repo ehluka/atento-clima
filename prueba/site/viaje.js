@@ -177,8 +177,9 @@ function renderTrip(dep = trip.dep) {
   const dur = route.duration / 60, durTxt = dur >= 60 ? `${Math.floor(dur / 60)} h ${String(Math.round(dur % 60)).padStart(2, '0')} min` : `${Math.round(dur)} min`;
   const fb = (p, k) => k === 0 ? trip.from.name : k === ev.length - 1 ? trip.to.name : `km ${Math.round(p.km)}`;
   const wi = ev.indexOf(worst);
+  const what = [[worst.hail, 'granizo'], [worst.storm, 'tormenta'], [worst.wind, 'ráfagas fuertes']].reduce((m, x) => x[0] > m[0] ? x : m, [0, '']);
   const head = worst.lvl === 0 ? 'Sin riesgos a la vista en la ruta'
-    : `${capS(riskLine(worst)[0] || (worst.alerts.length ? 'alerta del SMN' : 'riesgo'))} cerca de ${tnSpan(worst, fb(worst, wi))} a las ${hhmm(worst.eta)}`;
+    : (what[0] >= worst.lvl ? `Riesgo ${LVL[what[0]].toLowerCase()} de ${what[1]}` : worst.alerts.length ? 'Alerta del SMN' : 'Rayos ahora') + ` cerca de ${tnSpan(worst, fb(worst, wi))} a las ${hhmm(worst.eta)}`;
   // Comparación de horarios de salida: -3 h a +3 h
   const opts = [];
   for (let o = -3; o <= 3; o++) {
@@ -188,8 +189,8 @@ function renderTrip(dep = trip.dep) {
     if (e2.some(e => e.off)) continue;
     opts.push({ d, lvl: Math.max(...e2.map(e => e.lvl)), o });
   }
-  const best = opts.reduce((m, x) => x.lvl < m.lvl ? x : m, opts[0] || { lvl: 9 });
-  const tip = best && best.lvl < worst.lvl ? `Si salís ${best.o < 0 ? Math.abs(best.o) + ' h antes' : best.o + ' h después'} (${hhmm(best.d)} h), el riesgo en la ruta baja a ${LVL[best.lvl].toLowerCase()}.` : '';
+  const best = opts.reduce((m, x) => x.lvl < m.lvl || (x.lvl === m.lvl && Math.abs(x.o) < Math.abs(m.o)) ? x : m, opts[0] || { lvl: 9, o: 9 });
+  const tip = best && best.lvl < worst.lvl ? `Si salís ${best.o < 0 ? Math.abs(best.o) + ' h antes' : best.o + ' h después'} (${hhmm(best.d)} h), el riesgo en la ruta baja de ${LVL[worst.lvl].toLowerCase()} a ${LVL[best.lvl].toLowerCase()}.` : worst.lvl ? 'Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h.' : '';
   $('#tOut').innerHTML = `
   <section class="card trip-sum lvl-${worst.lvl}">
     <div class="ts-route"><b>${esc(trip.from.name)}</b> → <b>${esc(trip.to.name)}</b></div>
