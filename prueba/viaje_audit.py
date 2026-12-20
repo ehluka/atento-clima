@@ -26,9 +26,10 @@ with sync_playwright() as p:
               ctx.add_init_script("localStorage.setItem('ac.tab', JSON.stringify('viaje'))")
               pg = ctx.new_page(); logs = []
               pg.on('pageerror', lambda e: logs.append('PAGEERR ' + str(e)[:200]))
-              pg.on('console', lambda m: m.type == 'error' and logs.append('console: ' + m.text[:150]))
+              pg.on('response', lambda r: ('open-meteo' in r.url or 'osrm' in r.url) and r.status != 200 and logs.append(f'HTTP {r.status} {r.url[:70]} {r.text()[:120] if r.status < 500 else ""}'))
               pg.goto(URL); pg.wait_for_selector('#tFrom', timeout=20000)
               la = pick(pg, '#tFrom', '#tFromR', a); lz = pick(pg, '#tTo', '#tToR', z, act != 'noclick')
+              if act == 'noclick': pg.keyboard.press('Escape')
               if act == 'nodate': pg.evaluate("document.querySelector('#tDep').value = ''")
               else: pg.evaluate(f"document.querySelector('#tDep').value = localInput(Math.ceil(Date.now() / 36e5) * 36e5 + {hrs} * 36e5)")
               t0 = time.time(); pg.click('#tGo')
