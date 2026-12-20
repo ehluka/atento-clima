@@ -24,11 +24,15 @@
 
 <div id="install" class="install" hidden></div>
 
+<nav class="tabs" aria-label="Secciones"><button data-tab="clima" class="on">☁️ Clima</button><button data-tab="viaje">🚗 Viaje</button></nav>
+
 <nav id="places" class="places" aria-label="Lugares"></nav>
 
 <main id="main">
   <p class="muted center" id="status">Cargando…</p>
 </main>
+
+<main id="viaje" class="viaje"></main>
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
@@ -47,8 +51,8 @@
 </dialog>
 
 <footer class="foot muted">
-  Datos: Open-Meteo · SMN · NOAA (GOES-19) · USGS<br>
-  Atento Clima v1.17 · <button class="linkbtn" id="newsBtn">Novedades</button>
+  Datos: Open-Meteo · SMN · NOAA (GOES-19) · USGS · Rutas: OSRM · Mapa: © OpenStreetMap<br>
+  Atento Clima v1.18 · <button class="linkbtn" id="newsBtn">Novedades</button>
 </footer>
 
 <dialog id="newsDlg" class="news">
@@ -58,6 +62,7 @@
 
 <div id="toast" class="toast" role="status"></div>
 <script src="app.js"></script>
+<script src="viaje.js"></script>
 <!-- Contador de visitas privado (GoatCounter: sin cookies ni datos personales) -->
 <script data-goatcounter="https://ehluka.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

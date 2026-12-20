@@ -2,6 +2,12 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.18 — 20/12/2026
+- Solapa "Viaje" (`viaje.js`): origen/destino (búsqueda de Open-Meteo, "Mi ubicación" y lugares guardados) y hora de salida. Ruta con OSRM (servidor público, con tiempo por tramo); puntos cada ~1/12 del recorrido (15–40 km); pronóstico por hora de Open-Meteo para todos los puntos en una sola consulta, a la hora estimada de paso. Riesgo por punto = máx(granizo, tormenta, viento, alerta SMN vigente a esa hora, rayos ahora a ≤15 km si pasás en la próxima hora).
+- Mapa con Leaflet 1.9.4 (incluido en `lib/leaflet`, se carga solo al usar Viaje) y teselas de OpenStreetMap; ruta pintada por nivel; en modo oscuro las teselas se oscurecen con filtro.
+- Comparación de horarios de salida (−3 h a +3 h) y sugerencia del más cercano con menor riesgo. Línea de tiempo con localidad (servicio de nombres, con caché), clima, temperatura y riesgos.
+- Probado con datos reales (San Luis → Mendoza, 20/12) en modo claro y oscuro.
+
 ## v1.17.4 — 12/12/2026
 - Nombre del GPS: se usa la localidad (`locality`, ej. Chacras de Coria, Perdriel, Villa Nueva) y aparte el departamento (`dep`, admin level 5) para el título ("Chacras de Coria, Luján de Cuyo") y para cruzar los avisos del SMN. Antes se mostraba el departamento y confundía con un lugar guardado del mismo nombre. La caché vieja sin `dep` se vuelve a pedir.
 
