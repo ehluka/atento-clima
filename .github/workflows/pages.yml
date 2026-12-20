@@ -45,7 +45,7 @@ jobs:
           pip install -q numpy h5py
           python3 scripts/rayos.py data/rayos.json
       - name: Armar sitio
-        run: mkdir _site && cp -r index.html style.css app.js sw.js manifest.webmanifest icons data _site/
+        run: mkdir _site && cp -r index.html style.css app.js viaje.js sw.js manifest.webmanifest icons lib data _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
