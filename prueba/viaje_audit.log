@@ -1,0 +1,65 @@
+== webkit · mza_sanrafael (3.3 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Aeropuerto Internacional Gobe
+  hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza / San Rafael · Departamento 
+  info: {'pts': 13, 'km': 235, 'min': 176, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → San Rafael | 235 km · 2 h 56 min · salida hoy 16:00 h · llegada 18:54 h | Riesgo bajo de tormenta cerca de Pareditas a las 17:44 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 14:00 | Sin riesgo | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Sin riesgo |  | Si salís 2 h antes (14:00 h), el riesgo en la ruta baja de bajo a sin riesgo.
+  errores: []
+== webkit · mza_bsas (3.2 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Aeropuerto Internacional Gobe
+  hasta: Buenos Aires · Ciudad Autónoma de Buenos Aires / Buenos Aires · Departamento de Copo, Prov
+  info: {'pts': 27, 'km': 1051, 'min': 749, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → Buenos Aires | 1051 km · 12 h 29 min · salida hoy 15:00 h · llegada 03:28 h | Riesgo moderado de tormenta cerca de Coronel Pringles a las 18:06 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 14:00 | Moderado | 15:00 | Moderado | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo |  | Si salís 1 h después (16:00 h), el riesgo en la ruta baja de moderado a bajo. |  
+  errores: []
+== chromium · mza_sanrafael (3.0 s)
+  desde: Mendoza · Departamento de Guaymallén, Provincia de Mendoza / Aeropuerto Internacional Gobe
+  hasta: San Rafael · Departamento de San Rafael, Provincia de Mendoza / San Rafael · Departamento 
+  info: {'pts': 13, 'km': 235, 'min': 176, 'offs': 0, 'first': {'i': 0, 'lat': -32.88946, 'lon': -68.84582, 'km': 0, 's': 0}, 'fc0': {'t0': 1797735600, 'n': 48}}
+  salida: Mendoza → San Rafael | 235 km · 2 h 56 min · salida hoy 16:00 h · llegada 18:54 h | Riesgo bajo de tormenta cerca de Pareditas a las 17:44 |  Leaflet | © OpenStreetMap | Sin riesgo | Bajo | Moderado | Alto | ¿A qué hora conviene salir? | 14:00 | Sin riesgo | 15:00 | Bajo | 16:00 | Bajo | 17:00 | Bajo | 18:00 | Bajo | 19:00 | Sin riesgo |  | Si salís 2 h antes (14:00 h), el riesgo en la ruta baja de bajo a sin riesgo.
+  errores: []
+  verificación punto medio: app wc=51 temp=21.4 pp=69 | directo 20/12 18:00 wc=51 temp=21.4 pp=69
+== chromium · mza_bsas (2.5 s)
+  desde: 📍 Mi ubicación
+  hasta: 📍 Mi ubicación
+  info: None
+  salida: Elegí el origen de la lista
+  errores: []
+Traceback (most recent call last):
+  File "/home/runner/work/atento-clima/atento-clima/prueba/viaje_audit.py", line 43, in <module>
+    chk = pg.evaluate("""(() => { const ev = evalTrip(trip.dep), k = Math.floor(ev.length / 2), e = ev[k];
+      return { lat: e.lat, lon: e.lon, eta: e.eta, wc: e.x.wc, temp: e.x.temp, pp: e.x.pp }; })()""")
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.evaluate(expression=expression, arg=mapping.to_impl(arg))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'dep')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:35)
+    at eval (eval at evaluate (:377:30), <anonymous>:2:108)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:377:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
