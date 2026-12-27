@@ -2,6 +2,12 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.18.1 — 26/12/2026
+- Viaje, arreglos de la auditoría del 20/12: los puntos cuya hora de paso queda fuera del pronóstico salen en gris ("Sin pronóstico para esa hora todavía") con aviso arriba; antes mostraban datos de otra hora.
+- Buscador: suma Chile, Uruguay, Paraguay, Bolivia y Brasil (primero Argentina); si no se elige de la lista toma el primer resultado; la lista se cierra al salir del campo o con Escape; una búsqueda vieja ya no pisa a la nueva.
+- Avisos claros si origen y destino son el mismo lugar o falta la hora de salida. Texto "granizo: bajo · tormenta: moderado".
+- `getRetry`: ruta, pronóstico y buscador reintentan hasta 2 veces ante cortes de red, 429 o errores 5xx.
+
 ## v1.18 — 20/12/2026
 - Solapa "Viaje" (`viaje.js`): origen/destino (búsqueda de Open-Meteo, "Mi ubicación" y lugares guardados) y hora de salida. Ruta con OSRM (servidor público, con tiempo por tramo); puntos cada ~1/12 del recorrido (15–40 km); pronóstico por hora de Open-Meteo para todos los puntos en una sola consulta, a la hora estimada de paso. Riesgo por punto = máx(granizo, tormenta, viento, alerta SMN vigente a esa hora, rayos ahora a ≤15 km si pasás en la próxima hora).
 - Mapa con Leaflet 1.9.4 (incluido en `lib/leaflet`, se carga solo al usar Viaje) y teselas de OpenStreetMap; ruta pintada por nivel; en modo oscuro las teselas se oscurecen con filtro.

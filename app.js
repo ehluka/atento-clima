@@ -774,6 +774,7 @@ applyTheme(false);
 
 /* ---------- Novedades (historial de versiones para el usuario) ---------- */
 const NEWS = [
+  ['1.18.1', '26/12/2026', ['Mejoras en “Viaje”: podés elegir destinos en Chile, Uruguay, Paraguay, Bolivia y Brasil.', 'Si el pronóstico todavía no llega a la hora de paso, esos puntos salen en gris y te avisa.', 'Si escribís la ciudad sin tocarla en la lista, toma el primer resultado. Y si falla la conexión un instante, reintenta solo.']],
   ['1.18', '20/12/2026', ['Nueva solapa “Viaje”: elegís desde dónde, hasta dónde y a qué hora salís, y te muestra el clima en la ruta a la hora en que pasás por cada lugar, con un mapa por colores.', 'Te sugiere a qué hora conviene salir (de 3 h antes a 3 h después) y marca las alertas del SMN y los rayos cerca del camino.']],
   ['1.17.4', '12/12/2026', ['Tu ubicación por GPS muestra el nombre más preciso (localidad o barrio, ej. “Chacras de Coria”) y el departamento al lado.']],
   ['1.17.2', '08/12/2026', ['Si hay un aviso a muy corto plazo del SMN a pocos km, o que nombra tu departamento, la app lo muestra con la distancia.', 'Cuando la tormenta está llegando o encima, el titular lo dice.']],
