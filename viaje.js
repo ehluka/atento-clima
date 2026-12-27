@@ -85,6 +85,7 @@ function initViaje() {
       for (const k of ['from', 'to']) if (!sel[k] && !(await sel['_' + k]())) throw new Error(`No encontré ${k === 'from' ? 'el origen' : 'el destino'}: escribí una ciudad y elegila de la lista.`);
       const depMs = new Date($('#tDep').value).getTime();
       if (!isFinite(depMs)) throw new Error('Elegí el día y la hora de salida.');
+      if (depMs < new Date().setHours(0, 0, 0, 0)) throw new Error('Esa fecha ya pasó. Elegí una salida de hoy en adelante.');
       const pt = async p => p.gps ? { name: (gpsName.name || 'Mi ubicación'), ...(gpsCoords || await getGPS()) } : p;
       const from = await pt(sel.from), to = await pt(sel.to);
       if (distKm(from.lat, from.lon, to.lat, to.lon) < 3) throw new Error('El origen y el destino son el mismo lugar.');
