@@ -2,6 +2,11 @@
 
 App: https://ehluka.github.io/atento-clima/ · Repo: https://github.com/ehluka/atento-clima
 
+## v1.18.2 — 26/12/2026
+- Viaje sin pronóstico: con todos los puntos fuera del pronóstico el titular decía "Sin riesgos a la vista" en verde. Ahora "Todavía no hay pronóstico para este viaje" en gris; si falta solo un tramo, "Sin riesgos a la vista en el tramo con pronóstico". El globo del mapa tampoco muestra clima en esos puntos.
+- Fecha de salida anterior a hoy: avisa "Esa fecha ya pasó" (antes mostraba el clima de hoy como si fuera de ese día).
+- Buscador: una búsqueda en curso ya no vuelve a abrir la lista después de salir del campo o tocar "Ver el clima en la ruta".
+
 ## v1.18.1 — 26/12/2026
 - Viaje, arreglos de la auditoría del 20/12: los puntos cuya hora de paso queda fuera del pronóstico salen en gris ("Sin pronóstico para esa hora todavía") con aviso arriba; antes mostraban datos de otra hora.
 - Buscador: suma Chile, Uruguay, Paraguay, Bolivia y Brasil (primero Argentina); si no se elige de la lista toma el primer resultado; la lista se cierra al salir del campo o con Escape; una búsqueda vieja ya no pisa a la nueva.
