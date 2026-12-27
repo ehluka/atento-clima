@@ -65,15 +65,16 @@ function initViaje() {
       tmo = setTimeout(async () => {
         try {
           const rs = await geoSearch(q);
-          if (my !== seq) return; // llegó tarde: ya se escribió otra cosa
+          if (my !== seq || document.activeElement !== inp) return; // llegó tarde: ya se escribió otra cosa o se salió del campo
           res.innerHTML = rs.length ? rs.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small> · ${esc(p.sub)}</small></button></li>`).join('') : '<li class="muted">Sin resultados</li>';
           res.querySelectorAll('button').forEach(b => b.onclick = () => pick(rs[b.dataset.i]));
-        } catch { if (my === seq) res.innerHTML = '<li class="muted">No se pudo buscar</li>'; }
+        } catch { if (my === seq && document.activeElement === inp) res.innerHTML = '<li class="muted">No se pudo buscar</li>'; }
       }, 350);
     });
     sel['_' + k] = async () => { // si escribió y no eligió de la lista, se toma el primer resultado
       const q = inp.value.trim();
       if (q.length < 2) return null;
+      clearTimeout(tmo); seq++; // la búsqueda en curso ya no debe abrir la lista
       const rs = await geoSearch(q).catch(() => { throw new Error('No se pudo buscar la ciudad. Probá de nuevo en un rato.'); });
       if (rs[0]) pick(rs[0]);
       return rs[0] || null;
@@ -211,7 +212,9 @@ function renderTrip(dep = trip.dep) {
   const fb = (p, k) => k === 0 ? trip.from.name : k === ev.length - 1 ? trip.to.name : `km ${Math.round(p.km)}`;
   const wi = ev.indexOf(worst);
   const what = [[worst.hail, 'granizo'], [worst.storm, 'tormenta'], [worst.wind, 'ráfagas fuertes']].reduce((m, x) => x[0] > m[0] ? x : m, [0, '']);
-  const head = worst.lvl === 0 ? 'Sin riesgos a la vista en la ruta'
+  const offs = ev.filter(e => e.off).length, allOff = offs === ev.length;
+  const head = allOff ? 'Todavía no hay pronóstico para este viaje'
+    : worst.lvl === 0 ? (offs ? 'Sin riesgos a la vista en el tramo con pronóstico' : 'Sin riesgos a la vista en la ruta')
     : (what[0] >= worst.lvl ? `Riesgo ${LVL[what[0]].toLowerCase()} de ${what[1]}` : worst.alerts.length ? 'Alerta del SMN' : 'Rayos ahora') + ` cerca de ${tnSpan(worst, fb(worst, wi))} a las ${hhmm(worst.eta)}`;
   // Comparación de horarios de salida: -3 h a +3 h
   const opts = [];
@@ -225,11 +228,11 @@ function renderTrip(dep = trip.dep) {
   const best = opts.reduce((m, x) => x.lvl < m.lvl || (x.lvl === m.lvl && Math.abs(x.o) < Math.abs(m.o)) ? x : m, opts[0] || { lvl: 9, o: 9 });
   const tip = best && best.lvl < worst.lvl ? `Si salís ${best.o < 0 ? Math.abs(best.o) + ' h antes' : best.o + ' h después'} (${hhmm(best.d)} h), el riesgo en la ruta baja de ${LVL[worst.lvl].toLowerCase()} a ${LVL[best.lvl].toLowerCase()}.` : worst.lvl ? 'Cambiar el horario de salida no mejora mucho: es el mejor momento dentro de ±3 h.' : '';
   $('#tOut').innerHTML = `
-  <section class="card trip-sum lvl-${worst.lvl}">
+  <section class="card trip-sum lvl-${worst.lvl}"${allOff ? ' style="border-left-color:#9ca3af"' : ''}>
     <div class="ts-route"><b>${esc(trip.from.name)}</b> → <b>${esc(trip.to.name)}</b></div>
     <div class="muted small">${Math.round(route.distance / 1000)} km · ${durTxt} · salida ${whenTxt(dep)} · llegada ${hhmm(last.eta)} h</div>
-    ${ev.some(e => e.off) ? `<div class="small t-2" style="margin-top:6px"><b>El pronóstico todavía no llega a la hora de paso del último tramo: esos puntos figuran sin datos.</b></div>` : ''}
-    <div class="ts-head"><span class="dot2" style="background:var(${LVC[worst.lvl]})"></span><span>${head}</span></div>
+    ${offs ? `<div class="small t-2" style="margin-top:6px"><b>${allOff ? 'El pronóstico llega hasta 7 días. Volvé a consultar más cerca de la fecha.' : 'El pronóstico todavía no llega a la hora de paso del último tramo: esos puntos figuran sin datos.'}</b></div>` : ''}
+    <div class="ts-head"><span class="dot2" style="background:${allOff ? '#9ca3af' : `var(${LVC[worst.lvl]})`}"></span><span>${head}</span></div>
   </section>
   <section class="card"><div id="tMap" class="tmap"></div>
     <div class="tleg muted small"><span><i style="background:var(--ok)"></i>Sin riesgo</span><span><i style="background:var(--low)"></i>Bajo</span><span><i style="background:var(--mid)"></i>Moderado</span><span><i style="background:var(--high)"></i>Alto</span></div></section>
@@ -273,7 +276,7 @@ async function drawMap(ev, C) {
     L.polyline(seg, { color: ev[k].off || ev[k + 1].off ? '#9ca3af' : col(Math.max(ev[k].lvl, ev[k + 1].lvl)), weight: 6, opacity: .95 }).addTo(tripMap);
   }
   ev.forEach((e, k) => L.circleMarker([e.lat, e.lon], { radius: k === 0 || k === ev.length - 1 ? 7 : 5, color: '#fff', weight: 2, fillColor: e.off ? '#9ca3af' : col(e.lvl), fillOpacity: 1 })
-    .bindTooltip(`${hhmm(e.eta)} · ${WMO[e.x.wc] || ''}${riskLine(e).length ? ' · ' + riskLine(e).join(', ') : ''}`).addTo(tripMap));
+    .bindTooltip(`${hhmm(e.eta)} · ${e.off ? 'Sin pronóstico todavía' : WMO[e.x.wc] || ''}${riskLine(e).length ? ' · ' + riskLine(e).join(', ') : ''}`).addTo(tripMap));
   tripMap.fitBounds(L.latLngBounds(ll), { padding: [18, 18] });
 }
 
